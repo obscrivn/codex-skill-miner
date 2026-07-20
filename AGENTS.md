@@ -1,6 +1,6 @@
 # Repository guidance
 
-The approved implementation and acceptance criteria are in [`PLAN.md`](PLAN.md).
+The approved implementation and acceptance criteria are in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Milestone validation
 

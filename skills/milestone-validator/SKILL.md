@@ -1,11 +1,11 @@
 ---
 name: milestone-validator
-description: Validate, minimally repair, and report completion for a named milestone in this repository's PLAN.md. Use when Codex needs to run the approved milestone checks, diagnose failures, preserve command evidence, or determine whether a milestone is ready for review; do not use to implement unrelated application features or change the plan.
+description: Validate, minimally repair, and report completion for a named milestone in this repository's docs/PLAN.md. Use when Codex needs to run the approved milestone checks, diagnose failures, preserve command evidence, or determine whether a milestone is ready for review; do not use to implement unrelated application features or change the plan.
 ---
 
 # Milestone Validator
 
-Validate only one requested milestone from the repository `PLAN.md`. Treat the plan's commands and acceptance conditions as the source of truth.
+Validate only one requested milestone from the repository `docs/PLAN.md`. Treat the plan's commands and acceptance conditions as the source of truth.
 
 ## Scope
 
@@ -17,11 +17,11 @@ Perform only these activities:
 - Re-run affected checks.
 - Save command evidence and report completion status.
 
-Do not implement later milestones, expand product scope, change qualification thresholds, add optional enrichment, alter `PLAN.md` without an explicit request, install generated skills, or perform unrelated refactors.
+Do not implement later milestones, expand product scope, change qualification thresholds, add optional enrichment, alter `docs/PLAN.md` without an explicit request, install generated skills, or perform unrelated refactors.
 
 ## Validate a milestone
 
-1. Read `PLAN.md` and confirm the requested milestone number and its acceptance conditions.
+1. Read `docs/PLAN.md` and confirm the requested milestone number and its acceptance conditions.
 2. Inspect `git status --short` before changing files. Preserve user changes outside the failing milestone.
 3. Run the runner from the repository root:
 
@@ -52,4 +52,4 @@ Use `PASS` only when every planned command for that milestone succeeds. Evidence
 
 ## Evidence runner
 
-Use `scripts/run_milestone_validation.py` only to execute the command lists in `PLAN.md` and write a JSON result. It never edits source code or repairs failures. Pass `--continue-on-failure` only when collecting all failures is more useful than fast feedback.
+Use `scripts/run_milestone_validation.py` only to execute the command lists in `docs/PLAN.md` and write a JSON result. It never edits source code or repairs failures. Pass `--continue-on-failure` only when collecting all failures is more useful than fast feedback.

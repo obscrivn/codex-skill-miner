@@ -10,6 +10,8 @@ Analyze normalized AI-assisted development sessions together with explicit Git e
 
 The core is offline-first and deterministic. Implementation is in progress.
 
+The approved implementation plan is [docs/PLAN.md](docs/PLAN.md).
+
 ## Milestone validation skill
 
 The repository skill source is [`skills/milestone-validator/SKILL.md`](skills/milestone-validator/SKILL.md). When validation is required, explicitly read and follow that skill.

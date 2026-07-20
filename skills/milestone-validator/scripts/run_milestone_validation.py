@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a PLAN.md milestone's allowlisted validation commands and save evidence."""
+"""Run a docs/PLAN.md milestone's allowlisted validation commands and save evidence."""
 
 from __future__ import annotations
 
@@ -55,8 +55,8 @@ def main() -> int:
     args = parser.parse_args()
 
     repo = args.repo.resolve()
-    if not (repo / "PLAN.md").is_file():
-        parser.error(f"PLAN.md not found in {repo}")
+    if not (repo / "docs" / "PLAN.md").is_file():
+        parser.error(f"docs/PLAN.md not found in {repo}")
 
     results: list[dict[str, object]] = []
     for command in COMMANDS[args.milestone]:
@@ -75,7 +75,7 @@ def main() -> int:
     passed = len(results) == len(COMMANDS[args.milestone]) and all(r["exit_code"] == 0 for r in results)
     evidence = {
         "milestone": args.milestone,
-        "plan": "PLAN.md",
+        "plan": "docs/PLAN.md",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "passed": passed,
         "commands": results,
