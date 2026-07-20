@@ -138,6 +138,8 @@ Core JSON artifacts must be byte-identical for identical inputs and configuratio
 
 Initialize the package, CLI, lockfile, tests, README, `AGENTS.md`, naming conventions, and deferred-license statement. The README must document the architecture principles, adapter boundary, deterministic rules, judge setup, success definition, promotion distinction, and scope limits.
 
+**Completion evidence (2026-07-20):** `uv sync --frozen --dev`, `python -m codex_skill_miner --help`, Ruff, and the two Milestone 1 test modules passed. Local validator evidence is written to the ignored `artifacts/validation/milestone-1.json`.
+
 ```bash
 uv sync --frozen --dev
 uv run python -m codex_skill_miner --help
