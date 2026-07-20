@@ -1,0 +1,4 @@
+interface:
+  display_name: "Commit Formatter"
+  short_description: "Prepare focused conventional commit messages"
+  default_prompt: "Use $commit-formatter to inspect staged changes and propose a commit message."

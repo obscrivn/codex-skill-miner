@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Run a PLAN.md milestone's allowlisted validation commands and save evidence."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+COMMANDS: dict[int, list[list[str]]] = {
+    1: [
+        ["uv", "sync", "--frozen", "--dev"],
+        ["uv", "run", "python", "-m", "codex_skill_miner", "--help"],
+        ["uv", "run", "ruff", "check", "."],
+        ["uv", "run", "pytest", "-q", "tests/test_smoke.py", "tests/test_architecture_boundaries.py"],
+    ],
+    2: [
+        ["uv", "run", "skill-miner", "validate-sessions", "fixtures/sessions"],
+        ["uv", "run", "skill-miner", "prepare-demo-repo", "--output", "artifacts/demo-repo"],
+        ["uv", "run", "pytest", "-q", "tests/test_models.py", "tests/test_normalized_adapter.py", "tests/test_git_evidence.py"],
+    ],
+    3: [
+        ["uv", "run", "pytest", "-q", "tests/test_canonicalization.py", "tests/test_fingerprints.py", "tests/test_qualification.py", "tests/test_ranking.py"],
+        ["uv", "run", "skill-miner", "mine", "--sessions", "fixtures/sessions", "--repo", "artifacts/demo-repo", "--output", "artifacts/mining"],
+    ],
+    4: [
+        ["uv", "run", "--offline", "skill-miner", "demo", "--output", "artifacts/demo"],
+        ["uv", "run", "skill-miner", "validate-skill", "artifacts/demo/skills/fix-with-regression-tests"],
+        ["uv", "run", "skill-miner", "verify-demo", "artifacts/demo"],
+        ["uv", "run", "pytest", "-q", "tests/test_report.py", "tests/test_skill_generation.py", "tests/test_offline_execution.py"],
+    ],
+    5: [
+        ["uv", "run", "ruff", "check", "."],
+        ["uv", "run", "pytest", "-q"],
+        ["uv", "run", "--offline", "skill-miner", "demo", "--output", "artifacts/demo", "--check"],
+        ["uv", "run", "skill-miner", "verify-demo", "artifacts/demo"],
+        ["uv", "run", "skill-miner", "validate-skill", "artifacts/demo/skills/fix-with-regression-tests"],
+    ],
+}
+
+
+def clipped(value: str, limit: int = 12_000) -> str:
+    return value if len(value) <= limit else f"{value[:limit]}\n[truncated]"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("milestone", type=int, choices=sorted(COMMANDS))
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--continue-on-failure", action="store_true")
+    args = parser.parse_args()
+
+    repo = args.repo.resolve()
+    if not (repo / "PLAN.md").is_file():
+        parser.error(f"PLAN.md not found in {repo}")
+
+    results: list[dict[str, object]] = []
+    for command in COMMANDS[args.milestone]:
+        completed = subprocess.run(command, cwd=repo, text=True, capture_output=True, check=False)
+        results.append(
+            {
+                "command": command,
+                "exit_code": completed.returncode,
+                "stdout": clipped(completed.stdout),
+                "stderr": clipped(completed.stderr),
+            }
+        )
+        if completed.returncode and not args.continue_on_failure:
+            break
+
+    passed = len(results) == len(COMMANDS[args.milestone]) and all(r["exit_code"] == 0 for r in results)
+    evidence = {
+        "milestone": args.milestone,
+        "plan": "PLAN.md",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "passed": passed,
+        "commands": results,
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"{'PASS' if passed else 'FAIL'}: milestone {args.milestone}; evidence: {args.output}")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

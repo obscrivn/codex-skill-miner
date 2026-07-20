@@ -1,0 +1,4 @@
+interface:
+  display_name: "Milestone Validator"
+  short_description: "Validate planned milestones with evidence"
+  default_prompt: "Use $milestone-validator to validate Milestone 1 and report the evidence."
