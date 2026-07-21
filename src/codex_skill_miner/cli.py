@@ -5,17 +5,64 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from typing import Iterator
+import webbrowser
 
 import typer
 
+from . import __version__
 from .adapters import NormalizedJsonAdapter, NormalizedSessionLoadError
 from .architecture import ARCHITECTURE_CONTRACT
 from .evaluation import evaluate_sessions, write_evaluation
-from .workflow_artifacts import WorkflowArtifactError, load_qualified_workflows, write_workflow_artifacts
+from .workflow_artifacts import (
+    WorkflowArtifactError,
+    activity_dashboard,
+    load_workflow_presentation,
+    qualification_statement,
+    write_workflow_artifacts,
+)
 
 
 _DEMO_SESSIONS = Path("fixtures/sessions")
 _DEMO_BUNDLE = Path("fixtures/demo-repo.bundle")
+
+
+def _landing_page() -> str:
+    """Return the fixed, fast root-command landing page."""
+
+    return (
+        "+----------------------------------------------------------+\n"
+        "|                    CODEX SKILL MINER                     |\n"
+        "|       Deterministic AI engineering workflow mining       |\n"
+        "+----------------------------------------------------------+\n\n"
+        f"Version: {__version__}\n"
+        "Repository: https://github.com/obscrivn/codex-skill-miner\n\n"
+        "Pipeline\n\n"
+        "  Canonical Sessions → Git Evidence → Fingerprints\n"
+        "  → Qualification → Workflow Artifacts\n\n"
+        "Available Commands\n\n"
+        "  🏗  architecture        Show architectural boundaries\n"
+        "  ✅ validate-session     Validate one canonical session\n"
+        "  ⛏  mine                Discover qualified workflows\n"
+        "  📄 write-workflows     Generate workflow artifacts\n"
+        "  🎬 demo                Run the complete demonstration\n"
+        "  📦 version             Show application version\n"
+        "  ❓ help                Show command help\n\n"
+        "Quick Start\n\n"
+        "  git clone https://github.com/obscrivn/codex-skill-miner.git\n"
+        "  cd codex-skill-miner\n"
+        "  uv sync --frozen --dev\n"
+        "  uv run skill-miner demo\n\n"
+        "Examples\n\n"
+        "  uv run skill-miner demo\n"
+        "      Run the complete judge demonstration\n\n"
+        "  uv run skill-miner mine --help\n"
+        "      Show mining options\n\n"
+        "  uv run skill-miner validate-session fixtures/sessions/demo-success-001.json\n"
+        "      Validate one canonical session\n\n"
+        "More Information\n\n"
+        "  See README.md for installation, architecture,\n"
+        "  and developer documentation."
+    )
 
 
 app = typer.Typer(
@@ -31,18 +78,21 @@ def main(context: typer.Context) -> None:
     """Present a concise welcome screen when no command is selected."""
 
     if context.invoked_subcommand is None:
-        typer.echo(
-            "Codex Skill Miner\n\n"
-            "Offline-first tools for mining reusable AI engineering workflows.\n\n"
-            "Commands\n\n"
-            "architecture       Show architecture boundaries\n"
-            "validate-session   Validate one canonical workflow session\n"
-            "mine               Mine a canonical dataset into evaluation.json\n"
-            "write-workflows    Write deterministic artifacts for qualified workflows\n"
-            "demo               Run the bundled judge demonstration\n\n"
-            "Run:\n"
-            "  skill-miner <command> --help"
-        )
+        typer.echo(_landing_page())
+
+
+@app.command()
+def version() -> None:
+    """Print the current application version."""
+
+    typer.echo(f"skill-miner {__version__}")
+
+
+@app.command()
+def help() -> None:
+    """Print the root command overview."""
+
+    typer.echo(_landing_page())
 
 
 @app.command()
@@ -109,8 +159,8 @@ def write_workflows(
     """Write JSON and Markdown artifacts for already-qualified workflow groups."""
 
     try:
-        workflows = load_qualified_workflows(evaluation)
-        write_workflow_artifacts(workflows, output)
+        workflows, presentation = load_workflow_presentation(evaluation)
+        write_workflow_artifacts(workflows, output, presentation)
     except WorkflowArtifactError as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(code=1) from error
@@ -120,6 +170,11 @@ def write_workflows(
 @app.command()
 def demo(
     output: Path = typer.Option(Path("artifacts/demo"), "--output", help="Directory for deterministic demo outputs."),
+    open_report: bool = typer.Option(
+        False,
+        "--open",
+        help="Open the generated qualified workflow HTML report when available.",
+    ),
 ) -> None:
     """Run bundled mining and qualified-workflow artifact generation."""
 
@@ -129,19 +184,69 @@ def demo(
         if not _DEMO_BUNDLE.is_file():
             raise RuntimeError(f"demo Git bundle not found: {_DEMO_BUNDLE}")
         records = NormalizedJsonAdapter().load_directory(_DEMO_SESSIONS)
+
         with _evidence_repository(_DEMO_BUNDLE) as repository:
             evaluation = evaluate_sessions(records, repository)
+        resolved_commits = sum(
+            session["commit_resolved"]
+            for group in evaluation["groups"]
+            for session in group["sessions"]
+        )
         write_evaluation(evaluation, output)
-        workflows = load_qualified_workflows(output / "evaluation.json")
-        write_workflow_artifacts(workflows, output / "workflows")
+        workflows, presentation = load_workflow_presentation(output / "evaluation.json")
+        write_workflow_artifacts(workflows, output / "workflows", presentation)
     except (NormalizedSessionLoadError, WorkflowArtifactError, OSError, RuntimeError, ValueError) as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(code=1) from error
 
-    typer.echo(f"Sessions loaded: {len(records)}")
-    typer.echo(f"Exact groups found: {len(evaluation['groups'])}")
-    typer.echo(f"Qualified workflows found: {len(workflows)}")
-    typer.echo(f"Output: {output}")
+    typer.echo("🚀 Codex Skill Miner Demo\n")
+    typer.echo(f"📂 Sessions ................. {len(records)}")
+    typer.echo(f"🔗 Git Commits .............. {resolved_commits}")
+    typer.echo(f"🧬 Workflow Fingerprints .... {len(evaluation['groups'])}")
+    typer.echo(f"🏆 Qualified Workflows ...... {len(workflows)}")
+    typer.echo("\n──────────────────────────────────────────────")
+
+    evaluation_path = output / "evaluation.json"
+    if not workflows:
+        typer.echo("\nGenerated artifact\n")
+        typer.echo(f"  Evaluation: {evaluation_path}")
+        typer.echo("\nNext step: Open evaluation.json to inspect unqualified group rationale.")
+        return
+
+    workflow = workflows[0]
+    workflow_directory = output / "workflows" / workflow.workflow_id
+    workflow_json = workflow_directory / "workflow.json"
+    workflow_markdown = workflow_directory / "workflow.md"
+    workflow_html = workflow_directory / "workflow.html"
+    typer.echo("\nQualified Workflow\n")
+    typer.echo("\n   ↓\n".join(activity_dashboard(step) for step in workflow.steps))
+    typer.echo("\n──────────────────────────────────────────────\n")
+    typer.echo("📊 Qualification\n")
+    typer.echo(f"✓ Success ............. {workflow.success_numerator} / {workflow.success_denominator}")
+    typer.echo(
+        f"✓ Completeness ........ {workflow.completeness_numerator} / "
+        f"{workflow.completeness_denominator}"
+    )
+    typer.echo(f"✓ Distinct Commits .... {len(workflow.supporting_commits)}")
+    typer.echo("\nGenerated Artifacts\n")
+    typer.echo(f"  Evaluation:   {evaluation_path}")
+    typer.echo(f"  Workflow JSON: {workflow_json}")
+    typer.echo(f"  Workflow Markdown: {workflow_markdown}")
+    typer.echo(f"  Workflow HTML: {workflow_html}")
+    typer.echo(f"\n{qualification_statement(workflow)}")
+    typer.echo("\nOpen the HTML report:\n")
+    typer.echo("  uv run skill-miner demo --open")
+    typer.echo(f"  Or open manually: {workflow_html}")
+
+    if open_report:
+        try:
+            opened = webbrowser.open(workflow_html.resolve().as_uri())
+        except Exception:
+            opened = False
+        if opened:
+            typer.echo("\nOpened workflow.html in the default browser.")
+        else:
+            typer.echo("\nBrowser opening was unavailable; use the manual path above.")
 
 
 @contextmanager
