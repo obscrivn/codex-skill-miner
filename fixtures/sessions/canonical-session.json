@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "session_id": "canonical-session-001",
+  "source": "normalized-json",
+  "task_summary": "Repair a calculation regression and validate the fix.",
+  "task_kind": "bug-fix",
+  "repository": {
+    "schema_version": "1.0",
+    "repository_id": "fixture-repository",
+    "vcs": "git",
+    "revision": "0123456789abcdef0123456789abcdef01234567",
+    "default_branch": "main",
+    "languages": ["Python"],
+    "manifests": ["pyproject.toml"]
+  },
+  "git_linkage_state": "explicit-commit",
+  "commit_sha": "abcdef0123456789abcdef0123456789abcdef01",
+  "started_at": "2026-07-20T12:00:00Z",
+  "ended_at": "2026-07-20T12:05:00Z",
+  "events": [
+    {
+      "schema_version": "1.0",
+      "event_id": "event-001",
+      "sequence": 0,
+      "activity": "inspect",
+      "occurred_at": "2026-07-20T12:00:00Z",
+      "paths": ["src/calculator.py"]
+    },
+    {
+      "schema_version": "1.0",
+      "event_id": "event-002",
+      "sequence": 1,
+      "activity": "edit",
+      "occurred_at": "2026-07-20T12:02:00Z",
+      "paths": ["src/calculator.py"]
+    },
+    {
+      "schema_version": "1.0",
+      "event_id": "event-003",
+      "sequence": 2,
+      "activity": "targeted-test",
+      "occurred_at": "2026-07-20T12:03:00Z",
+      "command": ["pytest", "-q", "tests/test_calculator.py"],
+      "validation": {
+        "schema_version": "1.0",
+        "evidence_id": "evidence-001",
+        "label": "targeted calculator regression",
+        "status": "passed",
+        "command": ["pytest", "-q", "tests/test_calculator.py"],
+        "exit_code": 0,
+        "observed_at": "2026-07-20T12:03:30Z",
+        "source": "normalized-json"
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "event_id": "event-004",
+      "sequence": 3,
+      "activity": "commit",
+      "occurred_at": "2026-07-20T12:05:00Z"
+    }
+  ]
+}

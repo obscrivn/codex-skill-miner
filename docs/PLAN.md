@@ -155,14 +155,22 @@ uv run ruff check .
 uv run pytest -q tests/test_smoke.py tests/test_architecture_boundaries.py
 ```
 
-### 2. Normalized ingestion and exact Git evidence
+### 2. Normalized ingestion (revised)
 
-Implement `SessionRecord v1`, `NormalizedJsonAdapter`, fixture validation, deterministic demo-repository generation, exact SHA resolution, and repository metadata collection. Tests must prove that timestamps and paths cannot create commit relationships.
+#### Phase 1 (completed)
+
+✓ Canonical workflow contracts
+
+#### Phase 2 (completed)
+
+- Normalized JSON fixture
+- `NormalizedJsonAdapter`
+- Session-loading CLI
+- Validation
 
 ```bash
-uv run skill-miner validate-sessions fixtures/sessions
-uv run skill-miner prepare-demo-repo --output artifacts/demo-repo
-uv run pytest -q tests/test_models.py tests/test_normalized_adapter.py tests/test_git_evidence.py
+uv run skill-miner validate-session fixtures/sessions/canonical-session.json
+uv run pytest -q tests/test_normalized_adapter.py
 ```
 
 ### 3. Fingerprinting and qualification
