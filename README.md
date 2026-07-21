@@ -6,8 +6,8 @@ Codex Skill Miner is an offline-first research MVP for representing
 AI-assisted engineering sessions as deterministic, versioned contracts. The
 repository currently provides the package foundation, canonical data boundary,
 strict normalized-JSON loading for individual records and lexical datasets,
-and exact explicit-SHA Git evidence resolution. It does not yet mine workflows
-or generate reports.
+exact explicit-SHA Git evidence resolution, and deterministic workflow
+fingerprints. It does not yet evaluate or group workflows, or generate reports.
 
 The approved implementation plan is [docs/PLAN.md](docs/PLAN.md).
 
@@ -27,8 +27,9 @@ The implemented boundaries are:
   dependency. Pydantic is used for runtime contract validation.
 - **Evidence before AI:** sessions, validation evidence, repository context,
   and candidate qualification are separate from optional presentation text.
-- **Deterministic workflow mining:** future analysis is constrained to
-  deterministic inputs and rules. No mining, scoring, or ranking algorithm is
+- **Deterministic workflow mining:** canonical activity sequences are collapsed
+  only when duplicates are adjacent, serialized with `|`, and fingerprinted
+  with SHA-256. No evaluation, grouping, scoring, or ranking algorithm is
   implemented.
 - **Optional AI enrichment:** names, descriptions, and instructions belong to
   a separate presentation contract and cannot modify canonical evidence,
@@ -66,14 +67,17 @@ skills/                 Repository-local Codex skills
 - Milestone 3 Phase 3A: portable Git bundle, six canonical session records,
   lexical dataset loading, exact explicit-SHA resolution, and focused
   no-inference tests.
+- Milestone 3 Phase 3B: pure activity canonicalization and deterministic
+  SHA-256 workflow fingerprints.
 
 **In Progress**
 
-- Milestone 3 Phase 3B: deterministic fingerprinting and session evaluation.
+- No additional implementation phase is currently active.
 
 **Planned**
 
-- Exact grouping, qualification, ranking, offline artifacts,
+- Provisional-success and completeness evaluation, exact grouping,
+  qualification, ranking, offline artifacts,
   reports, deterministic skill generation, and optional enrichment remain
   future work.
 
@@ -102,6 +106,9 @@ skills/                 Repository-local Codex skills
   argument-safe `git cat-file -e <sha>^{commit}` calls. Null links remain
   unresolved, and timestamps, paths, branches, and messages are never used
   to infer a commit.
+- Pure fingerprint functions using only contract-validated event activities:
+  adjacent duplicate collapse, `|` serialization, SHA-256 digest, and an
+  explainable `WorkflowFingerprint` with algorithm and `sha256:` identifier.
 
 ## Deferred Features
 
@@ -110,8 +117,8 @@ The following are not implemented:
 - Native Codex transcript ingestion and other source adapters.
 - Demo repository construction, changed-file or repository-metadata
   collection, and Git attribution beyond an explicit full SHA.
-- Activity canonicalization, duplicate collapse, fingerprint computation,
-  success evaluation, evidence completeness, qualification, and ranking.
+- Provisional-success evaluation, evidence completeness, grouping,
+  qualification, and ranking.
 - Candidate JSON, HTML reports, `SKILL.md` generation, skill validation, and
   promotion workflows.
 - OpenAI API integration, semantic enrichment, hosted services, databases,
@@ -171,15 +178,15 @@ Run the completed contract and normalized-ingestion checks with:
 
 ```bash
 uv run --offline ruff check .
-uv run --offline pytest -q tests/test_normalized_adapter.py tests/test_git_evidence.py
+uv run --offline pytest -q tests/test_normalized_adapter.py tests/test_git_evidence.py tests/test_canonicalization.py tests/test_fingerprints.py
 uv run --offline skill-miner validate-session fixtures/sessions/01-success-a.json
 python3.10 -m compileall -q src tests
 git diff --check
 ```
 
-The latest Phase 3A validation passed Ruff and `git diff --check`; its focused
-test command reported `25 passed`. The complete local suite and Python 3.10
-compilation also passed (`64 passed`).
+The latest Phase 3B validation passed Ruff and `git diff --check`; its focused
+test command reported `35 passed`. The complete local suite and Python 3.10
+compilation also passed (`74 passed`).
 
 ## Running the Project
 
@@ -198,7 +205,6 @@ yet.
 
 ## Next Milestone
 
-The next approved work is Milestone 3 Phase 3B: deterministic activity
-canonicalization, adjacent duplicate collapse, SHA-256 fingerprints,
-provisional success, and boolean completeness. Exact grouping and
-qualification remain Phase 3C. Neither phase is implemented.
+The next approved work is deterministic provisional-success and completeness
+evaluation, followed by Phase 3C exact grouping and qualification. Neither is
+implemented.

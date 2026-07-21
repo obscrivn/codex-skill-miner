@@ -57,7 +57,7 @@ Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a d
 
 ## Current implementation boundary
 
-Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, a six-file canonical demonstration dataset, `NormalizedJsonAdapter`, lexical dataset loading, exact explicit-SHA Git resolution, and the `validate-session` CLI command. It does not yet implement fingerprint computation, duplicate collapse, success evaluation, completeness calculation, grouping, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
+Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, a six-file canonical demonstration dataset, `NormalizedJsonAdapter`, lexical dataset loading, exact explicit-SHA Git resolution, and deterministic SHA-256 workflow fingerprinting. It does not yet implement success evaluation, completeness calculation, grouping, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
 
 For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
 
@@ -219,14 +219,16 @@ uv run --offline ruff check .
 git diff --check
 ```
 
-#### Phase 3B — Fingerprints and session evaluation
+#### Phase 3B — Canonicalization and deterministic fingerprinting
 
 - Read activities in contract-validated event sequence order.
 - Collapse only adjacent duplicate activities; preserve non-adjacent repetition.
 - Serialize the collapsed sequence with `|` and hash its UTF-8 bytes with SHA-256.
 - Use `algorithm: activity-sequence-v1` and `fingerprint_id: sha256:<digest>`.
-- Implement provisional success and boolean session completeness as pure deterministic evaluation.
 - Test that timestamps, paths, summaries, task text, validation outcomes, repository metadata, and presentation content cannot affect fingerprints.
+
+Phase 3B implements only canonicalization and deterministic fingerprinting.
+Provisional success and boolean completeness remain deferred evaluator work.
 
 The locked fingerprint example is:
 
@@ -245,6 +247,12 @@ SHA-256:
 ```
 
 A known-digest test must compute that digest from the exact literal canonical string and fail if serialization or hashing changes.
+
+```bash
+uv run --offline pytest -q tests/test_canonicalization.py tests/test_fingerprints.py
+uv run --offline ruff check .
+git diff --check
+```
 
 #### Phase 3C — Exact grouping and qualification
 

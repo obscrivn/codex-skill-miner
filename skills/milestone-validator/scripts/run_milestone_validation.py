@@ -30,6 +30,8 @@ COMMANDS: dict[int, list[list[str]]] = {
             "-q",
             "tests/test_normalized_adapter.py",
             "tests/test_git_evidence.py",
+            "tests/test_canonicalization.py",
+            "tests/test_fingerprints.py",
         ],
         ["uv", "run", "--offline", "skill-miner", "validate-session", "fixtures/sessions/01-success-a.json"],
         ["uv", "run", "--offline", "ruff", "check", "."],
