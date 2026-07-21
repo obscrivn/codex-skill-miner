@@ -55,6 +55,14 @@ Local Git repository ────┘
 
 Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a database, server, frontend framework, vector store, embedding model, or required OpenAI dependency.
 
+## Current implementation boundary
+
+Pydantic is a runtime dependency. The repository currently implements frozen, versioned canonical contract models only: normalized records, explicit Git-linkage state, evidence references, deterministic qualification state and closed rationale codes, immutable namespaced JSON extensions, and a separate optional candidate-presentation contract.
+
+The contracts do not implement an adapter, fixture ingestion, Git collection, SHA resolution, fingerprint computation, duplicate collapse, success evaluation, completeness calculation, qualification, ranking, report generation, skill generation, or enrichment. In particular, `CandidateSkill` is a data contract, not a recommendation engine. Optional presentation text is deliberately separate and cannot affect evidence, qualification, ranking, or promotion.
+
+For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
+
 ## Core contracts
 
 ### `SessionRecord v1`

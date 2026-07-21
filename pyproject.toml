@@ -9,6 +9,7 @@ description = "Offline-first mining of reusable AI engineering workflows."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+  "pydantic>=2.7,<3",
   "typer>=0.12,<1",
 ]
 
