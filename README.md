@@ -32,6 +32,16 @@ deterministic Git and test evidence rather than AI interpretation. It produces
 auditable workflow artifacts that are candidates for future human-reviewed
 skill promotion—not generated skills.
 
+## Project Story
+
+Codex Skill Miner was developed through milestone-based human–Codex
+collaboration.
+
+[Read the Hackathon Engineering Journal](docs/JOURNAL.md)
+
+The journal records architecture decisions, implementation reviews, validation
+evidence, human approvals, and lessons learned across the project.
+
 ## What the Demo Proves
 
 - Six canonical sessions are loaded offline from sample data.
@@ -85,8 +95,7 @@ runtime dependencies: the project operates offline with no OpenAI API key.
 Codex accelerated architecture exploration, implementation, testing, and
 documentation. Human decisions defined the research hypothesis, architecture,
 qualification policy, milestone scope, and final commit approval. See
-[docs/DEVPOST.md](docs/DEVPOST.md) and [docs/devlog/](docs/devlog/) for the
-detailed collaboration record.
+[docs/JOURNAL.md](docs/JOURNAL.md) for the detailed collaboration record.
 
 ## Development and Validation
 

@@ -38,7 +38,7 @@ COMMANDS: dict[int, list[list[str]]] = {
         ],
         ["uv", "run", "--offline", "skill-miner", "validate-session", "fixtures/sessions/01-success-a.json"],
         ["uv", "run", "--offline", "ruff", "check", "."],
-        ["git", "diff", "--check", "--", ".", ":(exclude)docs/DEVPOST.md"],
+        ["git", "diff", "--check", "--", ".", ":(exclude)docs/JOURNAL.md"],
     ],
     4: [
         [
@@ -54,7 +54,7 @@ COMMANDS: dict[int, list[list[str]]] = {
         ],
         ["uv", "run", "--offline", "pytest", "-q", "tests/test_workflow_artifacts.py"],
         ["uv", "run", "--offline", "ruff", "check", "."],
-        ["git", "diff", "--check", "--", ".", ":(exclude)docs/DEVPOST.md"],
+        ["git", "diff", "--check", "--", ".", ":(exclude)docs/JOURNAL.md"],
     ],
     5: [
         ["uv", "run", "ruff", "check", "."],
