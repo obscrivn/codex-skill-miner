@@ -14,6 +14,10 @@ from .evaluation import evaluate_sessions, write_evaluation
 from .workflow_artifacts import WorkflowArtifactError, load_qualified_workflows, write_workflow_artifacts
 
 
+_DEMO_SESSIONS = Path("fixtures/sessions")
+_DEMO_BUNDLE = Path("fixtures/demo-repo.bundle")
+
+
 app = typer.Typer(
     add_completion=False,
     help="Offline-first tools for mining reusable AI engineering workflows.",
@@ -34,7 +38,8 @@ def main(context: typer.Context) -> None:
             "architecture       Show architecture boundaries\n"
             "validate-session   Validate one canonical workflow session\n"
             "mine               Mine a canonical dataset into evaluation.json\n"
-            "write-workflows    Write deterministic artifacts for qualified workflows\n\n"
+            "write-workflows    Write deterministic artifacts for qualified workflows\n"
+            "demo               Run the bundled judge demonstration\n\n"
             "Run:\n"
             "  skill-miner <command> --help"
         )
@@ -110,6 +115,33 @@ def write_workflows(
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(code=1) from error
     typer.echo(f"Wrote {len(workflows)} qualified workflow artifacts: {output}")
+
+
+@app.command()
+def demo(
+    output: Path = typer.Option(Path("artifacts/demo"), "--output", help="Directory for deterministic demo outputs."),
+) -> None:
+    """Run bundled mining and qualified-workflow artifact generation."""
+
+    try:
+        if not _DEMO_SESSIONS.is_dir():
+            raise RuntimeError(f"demo sessions fixture directory not found: {_DEMO_SESSIONS}")
+        if not _DEMO_BUNDLE.is_file():
+            raise RuntimeError(f"demo Git bundle not found: {_DEMO_BUNDLE}")
+        records = NormalizedJsonAdapter().load_directory(_DEMO_SESSIONS)
+        with _evidence_repository(_DEMO_BUNDLE) as repository:
+            evaluation = evaluate_sessions(records, repository)
+        write_evaluation(evaluation, output)
+        workflows = load_qualified_workflows(output / "evaluation.json")
+        write_workflow_artifacts(workflows, output / "workflows")
+    except (NormalizedSessionLoadError, WorkflowArtifactError, OSError, RuntimeError, ValueError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+    typer.echo(f"Sessions loaded: {len(records)}")
+    typer.echo(f"Exact groups found: {len(evaluation['groups'])}")
+    typer.echo(f"Qualified workflows found: {len(workflows)}")
+    typer.echo(f"Output: {output}")
 
 
 @contextmanager

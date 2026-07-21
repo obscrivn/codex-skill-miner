@@ -29,7 +29,8 @@ def test_cli_without_arguments_prints_the_product_welcome() -> None:
             "architecture       Show architecture boundaries\n"
             "validate-session   Validate one canonical workflow session\n"
             "mine               Mine a canonical dataset into evaluation.json\n"
-            "write-workflows    Write deterministic artifacts for qualified workflows\n\n"
+            "write-workflows    Write deterministic artifacts for qualified workflows\n"
+            "demo               Run the bundled judge demonstration\n\n"
             "Run:\n"
         "  skill-miner <command> --help\n"
     )

@@ -1,4 +1,19 @@
-# Codex Skill Miner
+# 🤖 Codex Skill Miner
+
+Deterministically discover, qualify, and document reusable AI engineering
+workflows from validated Codex sessions and explicit Git evidence.
+
+```mermaid
+flowchart LR
+    A[Canonical Sessions] --> B[Git Evidence]
+    B --> C[Workflow Fingerprints]
+    C --> D[Exact Grouping]
+    D --> E[Qualification]
+    E --> F[Qualified Workflow]
+    F --> G[workflow.json]
+    F --> H[workflow.md]
+    H -. Future .-> I[Reusable AI Skill]
+```
 
 ## Project Overview
 
@@ -20,6 +35,29 @@ The MVP investigates that question by making workflow evidence explicit,
 auditable, and independent of model-generated wording before analysis begins.
 
 ## Architecture Overview
+
+```mermaid
+flowchart TD
+    A[Canonical AI Engineering Sessions] --> B[Validate Canonical Contracts]
+    B --> C[Resolve Explicit Git Evidence]
+    C --> D[Generate Deterministic Workflow Fingerprints]
+    D --> E[Group Exact Workflow Matches]
+    E --> F[Apply Evidence-Backed Qualification Gates]
+    F --> G{Qualified?}
+
+    G -- Yes --> H[Generate workflow.json]
+    H --> I[Generate workflow.md]
+    I --> J[Qualified Workflow Artifact]
+
+    G -- No --> K[Retain Unqualified Group with Rationale]
+
+    J --> L[Future: Generate Reusable SKILL.md]
+
+    M[Optional GPT-5.6 Enrichment] -. Presentation only .-> L
+
+    classDef future stroke-dasharray: 5 5;
+    class L,M future;
+```
 
 The implemented boundaries are:
 
@@ -59,6 +97,19 @@ Human responsibilities included:
 - making engineering decisions
 - writing Journal summary describing each milestone, engineering decisions, collaboration and lesson learned
 - approving commits and pushing to the repo
+
+## Built With
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-Package%20Manager-6E56CF)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
+![Typer](https://img.shields.io/badge/Typer-CLI-009688)
+![Git](https://img.shields.io/badge/Git-Evidence-F05032?logo=git&logoColor=white)
+![JSON](https://img.shields.io/badge/JSON-Canonical%20Contracts-000000?logo=json)
+![Pytest](https://img.shields.io/badge/Pytest-Tested-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-Linting-D7FF64)
+![OpenAI](https://img.shields.io/badge/OpenAI-Codex-412991?logo=openai&logoColor=white)
+![GPT-5.6](https://img.shields.io/badge/GPT--5.6-AI%20Collaboration-10A37F)
 
 ## Repository Structure
 
@@ -239,7 +290,20 @@ git diff --check
 
 The latest Milestone 4 validation passed Ruff and `git diff --check`; its
 focused artifact test command reported `6 passed`. The complete local suite
-and Python 3.10 compilation also passed (`101 passed`).
+and Python 3.10 compilation also passed (`106 passed`).
+
+## Judge Quick Start
+
+```bash
+git clone https://github.com/obscrivn/codex-skill-miner.git
+cd codex-skill-miner
+uv sync --frozen --dev
+uv run skill-miner demo
+```
+
+The demo runs entirely offline from the bundled canonical sessions and Git
+bundle. It writes `artifacts/demo/evaluation.json` plus one qualified workflow
+under `artifacts/demo/workflows/<fingerprint>/`.
 
 ## Running the Project
 
