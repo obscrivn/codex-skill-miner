@@ -39,6 +39,27 @@ Canonical models are frozen and versioned. `None` means unknown or not
 collected; an empty tuple means collected and observed empty. Extensions use
 immutable validated JSON documents with lowercase `vendor.key` namespaces.
 
+## AI Assistance Statement
+
+OpenAI Codex and GPT-5.6 were used during planning, implementation, review,
+debugging, validation, and documentation. They are development tools for this
+project, not runtime dependencies: the MVP operates offline with no OpenAI API
+key.
+
+AI-assisted collaboration included architecture exploration, implementation
+planning, code generation and debugging, milestone validation, documentation
+refinement, commit-message preparation, and Devpost challenge guidance.
+
+Human responsibilities included:
+
+- defining the research hypothesis
+- approving the architecture
+- establishing policies
+- reviewing implementation phases
+- making engineering decisions
+- writing Journal summary describing each milestone, engineering decisions, collaboration and lesson learned
+- approving commits and pushing to the repo
+
 ## Repository Structure
 
 ```text
@@ -51,6 +72,16 @@ docs/devlog/            Completed engineering retrospective entries
 skills/                 Repository-local Codex skills
   milestone-validator/  Milestone validation process
   commit-formatter/     Conventional-commit review guidance
+```
+
+### Supported Platform
+
+```text
+Tested on macOS.
+
+Python 3.10+
+uv
+Git
 ```
 
 ## Current Milestone Status
@@ -71,6 +102,8 @@ skills/                 Repository-local Codex skills
   SHA-256 workflow fingerprints.
 - Milestone 3 Phase 3C: exact grouping, fixed-gate qualification, and
   deterministic `evaluation.json` output.
+- Milestone 4: deterministic JSON and Markdown artifacts for qualified exact
+  workflow groups, derived directly from `evaluation.json`.
 
 **In Progress**
 
@@ -78,9 +111,8 @@ skills/                 Repository-local Codex skills
 
 **Planned**
 
-- Ranking, offline artifacts,
-  reports, deterministic skill generation, and optional enrichment remain
-  future work.
+- Ranking, similarity, reports, deterministic skill generation, and optional
+  enrichment remain future work.
 
 ## Implemented Features
 
@@ -112,6 +144,11 @@ skills/                 Repository-local Codex skills
   explainable `WorkflowFingerprint` with algorithm and `sha256:` identifier.
 - Exact fingerprint grouping, provisional-success and boolean-completeness
   evaluation, fixed integer qualification gates, and `skill-miner mine`.
+- `skill-miner write-workflows`, which reads `evaluation.json` and writes
+  byte-stable `workflow.json` and `workflow.md` artifacts only for qualified
+  groups. Ordered steps are derived directly from the canonical
+  representation; no names, descriptions, ranking, similarity, promotion, or
+  AI content is generated.
 
 ## Deferred Features
 
@@ -140,6 +177,9 @@ uv run skill-miner mine \
   --sessions fixtures/sessions \
   --repo fixtures/demo-repo.bundle \
   --output artifacts/mining
+uv run skill-miner write-workflows \
+  --evaluation artifacts/mining/evaluation.json \
+  --output artifacts/workflows
 ```
 
 `mine --repo` accepts either an existing Git repository directory or a portable
@@ -197,9 +237,9 @@ python3.10 -m compileall -q src tests
 git diff --check
 ```
 
-The latest Phase 3C validation passed Ruff and `git diff --check`; its focused
-test command reported `55 passed`. The complete local suite and Python 3.10
-compilation also passed (`95 passed`).
+The latest Milestone 4 validation passed Ruff and `git diff --check`; its
+focused artifact test command reported `6 passed`. The complete local suite
+and Python 3.10 compilation also passed (`101 passed`).
 
 ## Running the Project
 
@@ -233,7 +273,20 @@ uv run skill-miner mine \
   --output artifacts/mining
 ```
 
+Write deterministic artifacts from the resulting authoritative evaluation:
+
+```bash
+uv run skill-miner write-workflows \
+  --evaluation artifacts/mining/evaluation.json \
+  --output artifacts/workflows
+```
+
+Each qualified group writes `workflow.json` and `workflow.md` under a
+fingerprint-digest directory. Unqualified groups produce no workflow artifact.
+The Markdown records direct evidence and states that promotion and `SKILL.md`
+generation are not yet performed.
+
 ## Next Milestone
 
-The next approved work is Milestone 4 offline reports and deterministic skill
-generation. It is not implemented.
+No additional implementation phase is active. Ranking, similarity, reports,
+skill generation, promotion, and enrichment remain deferred.

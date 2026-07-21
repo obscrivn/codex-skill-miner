@@ -50,14 +50,14 @@ Restored Git bundle ─────┘
                                   ↓
              Recurrence + provisional success + completeness
                                   ↓
-          Candidate JSON + deterministic SKILL.md + HTML report
+             Deterministic qualified-workflow artifacts
 ```
 
-Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a database, server, frontend framework, vector store, embedding model, or required OpenAI dependency.
+Use Python 3.10, `uv`, Pydantic, Typer, pytest, and Ruff. Do not add a database, server, frontend framework, vector store, embedding model, or required OpenAI dependency.
 
 ## Current implementation boundary
 
-Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, deterministic SHA-256 workflow fingerprinting, exact grouping, fixed-gate evaluation and qualification, and byte-stable `evaluation.json`. It does not implement ranking, report generation, skill generation, or enrichment.
+Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, deterministic SHA-256 workflow fingerprinting, exact grouping, fixed-gate evaluation and qualification, byte-stable `evaluation.json`, and deterministic qualified-workflow JSON and Markdown artifacts. It does not implement ranking, report generation, skill generation, or enrichment.
 
 For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
 
@@ -114,7 +114,7 @@ Milestone 3 does not rank qualified groups. Serialize groups lexicographically b
 
 A candidate is promotion-eligible only when it has at least three provisionally successful sessions, a 100% provisional success rate, 100% evidence completeness, a passing `skill-miner validate-skill` result, and explicit human approval. Promotion never automatically writes to a personal Codex skill directory.
 
-Similarity has no Milestone 3 semantics. A non-identical workflow is simply a different fingerprint group. Similarity language, scoring, and display remain deferred to Milestone 4 and must never affect exact grouping or qualification.
+Similarity has no Milestone 3 or Milestone 4 semantics. A non-identical workflow is simply a different fingerprint group. Similarity language, scoring, and display remain deferred and must never affect exact grouping or qualification.
 
 ## Demo data and artifacts
 
@@ -127,14 +127,10 @@ The later report must visibly show that three independent sessions produced the 
 “Passing commit” means a commit explicitly linked to a session with recorded passing test evidence; Git alone does not prove a commit passes.
 
 ```text
-artifacts/demo/
-├── run.json
-├── candidates.json
-├── evidence.json
-├── report.html
-└── skills/fix-with-regression-tests/
-    ├── SKILL.md
-    └── agents/openai.yaml
+artifacts/workflows/
+└── <sha256-digest>/
+    ├── workflow.json
+    └── workflow.md
 ```
 
 Core JSON artifacts must be byte-identical for identical inputs and configuration. Keep mining evidence outside the runtime skill folder.
@@ -196,7 +192,7 @@ Milestone 3 excludes similarity, ranking, promotion, reporting, skill generation
 - Treat completeness as boolean per session with no partial weights.
 - Integrate distinct commit evidence into successful recurrence instead of adding an independent commit-count gate.
 - Do not rank qualified groups. Lexicographic fingerprint ordering exists only for byte-stable serialization.
-- Give non-identical workflows no additional semantics; similarity is deferred to Milestone 4.
+- Give non-identical workflows no additional semantics; similarity remains deferred.
 - Use six canonical demonstration session records, each stored as a separate fixture file in one lexically loaded dataset. Keep duplicate-commit and threshold-boundary cases in memory for tests.
 - Do not emit derived percentages, scores, timestamps, presentation text, or promotion state.
 
@@ -303,15 +299,34 @@ git diff --check
 
 Milestone 3 passes only when the documented canonical string produces the locked digest, three successful sessions form one exact group with three distinct resolved supporting commits, the failed and singleton sessions form different fingerprint groups, the incomplete session remains unqualified, exactly one group qualifies, in-memory tests prove the 75% and 90% boundaries, duplicate commits cannot inflate recurrence, repeated runs produce byte-identical `evaluation.json`, and no similarity, ranking, report, promotion, skill-generation, network, or AI dependency exists.
 
-### 4. Offline report and deterministic skill
+### 4. Deterministic qualified-workflow artifacts (completed)
 
-Generate candidate JSON, evidence JSON, static HTML, `SKILL.md`, and `agents/openai.yaml`. Complete this milestone before considering enrichment.
+Read `evaluation.json` as the authoritative evidence source and write one
+artifact directory for each already-qualified exact-fingerprint group. The
+stable directory name is the digest from `fingerprint_id`; it is not an
+AI-generated workflow name.
+
+Each directory contains byte-stable `workflow.json` and `workflow.md`. Both
+artifacts include only canonical activity steps derived from
+`canonical_representation`, qualification metrics, selected supporting session
+IDs and commit SHAs, the fingerprint, and qualification rationale. Markdown
+states that promotion and `SKILL.md` generation are not yet performed.
+
+Milestone 4 does not recalculate or reinterpret qualification and does not add
+AI-written text, ranking, similarity, promotion, reports, HTML, `SKILL.md`,
+network access, or OpenAI dependencies.
 
 ```bash
-uv run --offline skill-miner demo --output artifacts/demo
-uv run skill-miner validate-skill artifacts/demo/skills/fix-with-regression-tests
-uv run skill-miner verify-demo artifacts/demo
-uv run pytest -q tests/test_report.py tests/test_skill_generation.py tests/test_offline_execution.py
+uv run --offline skill-miner mine \
+  --sessions fixtures/sessions \
+  --repo fixtures/demo-repo.bundle \
+  --output artifacts/milestone-4/mining
+uv run --offline skill-miner write-workflows \
+  --evaluation artifacts/milestone-4/mining/evaluation.json \
+  --output artifacts/milestone-4/workflows
+uv run --offline pytest -q tests/test_workflow_artifacts.py
+uv run --offline ruff check .
+git diff --check
 ```
 
 ### 5. Reproducibility and judge-ready demonstration
@@ -332,11 +347,11 @@ All commands are repository-relative and portable. Do not use machine-specific p
 
 ```bash
 uv sync --frozen --dev
-uv run --offline skill-miner demo --output artifacts/demo
-uv run skill-miner verify-demo artifacts/demo
+uv run --offline skill-miner mine --sessions fixtures/sessions --repo fixtures/demo-repo.bundle --output artifacts/demo/mining
+uv run --offline skill-miner write-workflows --evaluation artifacts/demo/mining/evaluation.json --output artifacts/demo/workflows
 ```
 
-After dependency installation, the demo must complete in under two minutes, make no network calls, require no API key, produce exactly one recommended candidate, and write `artifacts/demo/report.html`.
+After dependency installation, the demo must complete in under two minutes, make no network calls, require no API key, produce exactly one qualified workflow artifact, and write `artifacts/demo/workflows/<sha256-digest>/workflow.md`.
 
 ## Reusable skills, risks, and deferred scope
 

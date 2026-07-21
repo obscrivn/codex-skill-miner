@@ -41,10 +41,20 @@ COMMANDS: dict[int, list[list[str]]] = {
         ["git", "diff", "--check", "--", ".", ":(exclude)docs/DEVPOST.md"],
     ],
     4: [
-        ["uv", "run", "--offline", "skill-miner", "demo", "--output", "artifacts/demo"],
-        ["uv", "run", "skill-miner", "validate-skill", "artifacts/demo/skills/fix-with-regression-tests"],
-        ["uv", "run", "skill-miner", "verify-demo", "artifacts/demo"],
-        ["uv", "run", "pytest", "-q", "tests/test_report.py", "tests/test_skill_generation.py", "tests/test_offline_execution.py"],
+        [
+            "uv", "run", "--offline", "skill-miner", "mine",
+            "--sessions", "fixtures/sessions",
+            "--repo", "fixtures/demo-repo.bundle",
+            "--output", "artifacts/validation/milestone-4-mining",
+        ],
+        [
+            "uv", "run", "--offline", "skill-miner", "write-workflows",
+            "--evaluation", "artifacts/validation/milestone-4-mining/evaluation.json",
+            "--output", "artifacts/validation/milestone-4-workflows",
+        ],
+        ["uv", "run", "--offline", "pytest", "-q", "tests/test_workflow_artifacts.py"],
+        ["uv", "run", "--offline", "ruff", "check", "."],
+        ["git", "diff", "--check", "--", ".", ":(exclude)docs/DEVPOST.md"],
     ],
     5: [
         ["uv", "run", "ruff", "check", "."],

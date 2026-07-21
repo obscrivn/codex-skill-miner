@@ -11,6 +11,7 @@ import typer
 from .adapters import NormalizedJsonAdapter, NormalizedSessionLoadError
 from .architecture import ARCHITECTURE_CONTRACT
 from .evaluation import evaluate_sessions, write_evaluation
+from .workflow_artifacts import WorkflowArtifactError, load_qualified_workflows, write_workflow_artifacts
 
 
 app = typer.Typer(
@@ -32,7 +33,8 @@ def main(context: typer.Context) -> None:
             "Commands\n\n"
             "architecture       Show architecture boundaries\n"
             "validate-session   Validate one canonical workflow session\n"
-            "mine               Mine a canonical dataset into evaluation.json\n\n"
+            "mine               Mine a canonical dataset into evaluation.json\n"
+            "write-workflows    Write deterministic artifacts for qualified workflows\n\n"
             "Run:\n"
             "  skill-miner <command> --help"
         )
@@ -92,6 +94,22 @@ def mine(
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(code=1) from error
     typer.echo(f"Wrote evaluation: {path}")
+
+
+@app.command("write-workflows")
+def write_workflows(
+    evaluation: Path = typer.Option(..., "--evaluation", help="Authoritative evaluation.json from mine."),
+    output: Path = typer.Option(..., "--output", help="Directory for qualified workflow artifacts."),
+) -> None:
+    """Write JSON and Markdown artifacts for already-qualified workflow groups."""
+
+    try:
+        workflows = load_qualified_workflows(evaluation)
+        write_workflow_artifacts(workflows, output)
+    except WorkflowArtifactError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Wrote {len(workflows)} qualified workflow artifacts: {output}")
 
 
 @contextmanager
