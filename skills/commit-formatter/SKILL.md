@@ -25,7 +25,32 @@ Use `m1` through `m5` as the scope only when the staged work clearly belongs to 
 type(scope): imperative summary
 ```
 
-Keep the full subject under 72 characters, use imperative mood, and describe the staged change rather than the desired future state. Add a short body only when rationale, a constraint, or a non-obvious decision is valuable; wrap it at 72 characters.
+Keep the full subject under 72 characters, use imperative mood, and describe the staged change rather than the desired future state. Wrap body lines at 72 characters.
+
+## Commit body policy
+
+- For `feat`, `fix`, `refactor`, and major `docs(plan)` commits, place one
+  concise explanatory sentence immediately after the subject. State the
+  primary architectural capability or engineering boundary introduced; do not
+  enumerate files.
+- For implementation commits, use a 2–4 sentence or bullet body. Cover the
+  primary capability, one important architectural decision, and a relevant
+  boundary or deferred scope. The required explanatory sentence may be the
+  first sentence or bullet.
+- For documentation-only commits, the body is optional. Keep `docs(journal)`
+  subject-only unless further context is genuinely useful.
+
+Milestone reviews showed that a single explanatory sentence significantly
+improves the long-term readability of milestone commits without adding
+unnecessary verbosity.
+
+Example:
+
+```text
+feat(m3): add deterministic evidence fixtures
+
+Add strict canonical dataset loading and exact Git commit resolution.
+```
 
 ## Report
 
