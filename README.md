@@ -7,7 +7,7 @@ AI-assisted engineering sessions as deterministic, versioned contracts. The
 repository currently provides the package foundation, canonical data boundary,
 strict normalized-JSON loading for individual records and lexical datasets,
 exact explicit-SHA Git evidence resolution, and deterministic workflow
-fingerprints. It does not yet evaluate or group workflows, or generate reports.
+fingerprints, exact workflow evaluation, and deterministic qualification. It does not generate reports.
 
 The approved implementation plan is [docs/PLAN.md](docs/PLAN.md).
 
@@ -29,8 +29,8 @@ The implemented boundaries are:
   and candidate qualification are separate from optional presentation text.
 - **Deterministic workflow mining:** canonical activity sequences are collapsed
   only when duplicates are adjacent, serialized with `|`, and fingerprinted
-  with SHA-256. No evaluation, grouping, scoring, or ranking algorithm is
-  implemented.
+  with SHA-256, then evaluated and grouped exactly using fixed policy gates.
+  No ranking or similarity algorithm is implemented.
 - **Optional AI enrichment:** names, descriptions, and instructions belong to
   a separate presentation contract and cannot modify canonical evidence,
   qualification, ranking, or promotion.
@@ -69,6 +69,8 @@ skills/                 Repository-local Codex skills
   no-inference tests.
 - Milestone 3 Phase 3B: pure activity canonicalization and deterministic
   SHA-256 workflow fingerprints.
+- Milestone 3 Phase 3C: exact grouping, fixed-gate qualification, and
+  deterministic `evaluation.json` output.
 
 **In Progress**
 
@@ -76,8 +78,7 @@ skills/                 Repository-local Codex skills
 
 **Planned**
 
-- Provisional-success and completeness evaluation, exact grouping,
-  qualification, ranking, offline artifacts,
+- Ranking, offline artifacts,
   reports, deterministic skill generation, and optional enrichment remain
   future work.
 
@@ -109,6 +110,8 @@ skills/                 Repository-local Codex skills
 - Pure fingerprint functions using only contract-validated event activities:
   adjacent duplicate collapse, `|` serialization, SHA-256 digest, and an
   explainable `WorkflowFingerprint` with algorithm and `sha256:` identifier.
+- Exact fingerprint grouping, provisional-success and boolean-completeness
+  evaluation, fixed integer qualification gates, and `skill-miner mine`.
 
 ## Deferred Features
 
@@ -117,8 +120,7 @@ The following are not implemented:
 - Native Codex transcript ingestion and other source adapters.
 - Demo repository construction, changed-file or repository-metadata
   collection, and Git attribution beyond an explicit full SHA.
-- Provisional-success evaluation, evidence completeness, grouping,
-  qualification, and ranking.
+- Ranking, similarity, promotion eligibility, reports, and skill generation.
 - Candidate JSON, HTML reports, `SKILL.md` generation, skill validation, and
   promotion workflows.
 - OpenAI API integration, semantic enrichment, hosted services, databases,
@@ -134,7 +136,18 @@ uv run skill-miner --help
 uv run skill-miner architecture
 uv run skill-miner validate-session fixtures/sessions/01-success-a.json
 uv run skill-miner validate-session fixtures/sessions/01-success-a.json --json
+uv run skill-miner mine \
+  --sessions fixtures/sessions \
+  --repo fixtures/demo-repo.bundle \
+  --output artifacts/mining
 ```
+
+`mine --repo` accepts either an existing Git repository directory or a portable
+`.bundle` file. A bundle is restored into a temporary directory for exact SHA
+resolution and then cleaned up; the bundle itself is never modified.
+
+Running `skill-miner` with no arguments prints a concise product overview and
+the available commands.
 
 When modifying a frozen canonical model, use `with_updates(...)` to create a
 validated replacement. Do not use `model_copy(update=...)`.
@@ -184,9 +197,9 @@ python3.10 -m compileall -q src tests
 git diff --check
 ```
 
-The latest Phase 3B validation passed Ruff and `git diff --check`; its focused
-test command reported `35 passed`. The complete local suite and Python 3.10
-compilation also passed (`74 passed`).
+The latest Phase 3C validation passed Ruff and `git diff --check`; its focused
+test command reported `55 passed`. The complete local suite and Python 3.10
+compilation also passed (`95 passed`).
 
 ## Running the Project
 
@@ -200,11 +213,27 @@ uv run skill-miner validate-session fixtures/sessions/01-success-a.json
 The command prints a concise validation summary by default. Add `--json` to
 print the full validated canonical JSON. `NormalizedJsonAdapter` also loads
 the six `fixtures/sessions/*.json` files in lexical filename order for
-deterministic ingestion; there is no multi-session analysis or demo command
-yet.
+deterministic ingestion. Mine the fixture dataset directly from its portable
+Git bundle:
+
+```bash
+uv run skill-miner mine \
+  --sessions fixtures/sessions \
+  --repo fixtures/demo-repo.bundle \
+  --output artifacts/mining
+```
+
+Or use an already-restored repository directory:
+
+```bash
+git clone --quiet fixtures/demo-repo.bundle artifacts/demo-repo
+uv run skill-miner mine \
+  --sessions fixtures/sessions \
+  --repo artifacts/demo-repo \
+  --output artifacts/mining
+```
 
 ## Next Milestone
 
-The next approved work is deterministic provisional-success and completeness
-evaluation, followed by Phase 3C exact grouping and qualification. Neither is
-implemented.
+The next approved work is Milestone 4 offline reports and deterministic skill
+generation. It is not implemented.

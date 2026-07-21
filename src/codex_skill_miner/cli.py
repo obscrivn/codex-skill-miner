@@ -1,23 +1,41 @@
 """Command-line entry point for the Codex Skill Miner foundation."""
 
+from contextlib import contextmanager
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from typing import Iterator
 
 import typer
 
 from .adapters import NormalizedJsonAdapter, NormalizedSessionLoadError
 from .architecture import ARCHITECTURE_CONTRACT
+from .evaluation import evaluate_sessions, write_evaluation
 
 
 app = typer.Typer(
     add_completion=False,
     help="Offline-first tools for mining reusable AI engineering workflows.",
-    no_args_is_help=True,
+    invoke_without_command=True,
+    no_args_is_help=False,
 )
 
 
 @app.callback()
-def main() -> None:
-    """Expose the Milestone 1 command surface without performing analysis."""
+def main(context: typer.Context) -> None:
+    """Present a concise welcome screen when no command is selected."""
+
+    if context.invoked_subcommand is None:
+        typer.echo(
+            "Codex Skill Miner\n\n"
+            "Offline-first tools for mining reusable AI engineering workflows.\n\n"
+            "Commands\n\n"
+            "architecture       Show architecture boundaries\n"
+            "validate-session   Validate one canonical workflow session\n"
+            "mine               Mine a canonical dataset into evaluation.json\n\n"
+            "Run:\n"
+            "  skill-miner <command> --help"
+        )
 
 
 @app.command()
@@ -52,3 +70,50 @@ def validate_session(
         f"Validated session {record.session_id} "
         f"({len(record.events)} events; {record.git_linkage_state.value})."
     )
+
+
+@app.command()
+def mine(
+    sessions: Path = typer.Option(..., "--sessions"),
+    repo: Path = typer.Option(
+        ...,
+        "--repo",
+        help="Git directory (for example: artifacts/demo-repo) or .bundle file (for example: fixtures/demo-repo.bundle).",
+    ),
+    output: Path = typer.Option(..., "--output"),
+) -> None:
+    """Evaluate a strict canonical dataset into deterministic evaluation JSON."""
+
+    try:
+        records = NormalizedJsonAdapter().load_directory(sessions)
+        with _evidence_repository(repo) as repository:
+            path = write_evaluation(evaluate_sessions(records, repository), output)
+    except (NormalizedSessionLoadError, RuntimeError, ValueError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Wrote evaluation: {path}")
+
+
+@contextmanager
+def _evidence_repository(repo: Path) -> Iterator[Path]:
+    """Yield a repository directory, restoring a portable bundle when needed."""
+
+    if repo.suffix != ".bundle":
+        yield repo
+        return
+
+    with TemporaryDirectory(prefix="codex-skill-miner-") as temporary_directory:
+        repository = Path(temporary_directory) / "repository"
+        try:
+            completed = subprocess.run(
+                ["git", "clone", "--quiet", str(repo), str(repository)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        except OSError as error:
+            raise RuntimeError("could not execute Git to restore repository bundle") from error
+        if completed.returncode != 0:
+            detail = completed.stderr.strip() or "Git could not restore repository bundle"
+            raise RuntimeError(f"could not restore repository bundle {repo}: {detail}")
+        yield repository

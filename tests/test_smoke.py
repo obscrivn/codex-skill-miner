@@ -16,3 +16,19 @@ def test_cli_help_describes_offline_first_purpose() -> None:
     assert result.exit_code == 0
     assert "Offline-first" in result.output
     assert "architecture" in result.output
+
+
+def test_cli_without_arguments_prints_the_product_welcome() -> None:
+    result = CliRunner().invoke(app)
+
+    assert result.exit_code == 0
+    assert result.output == (
+        "Codex Skill Miner\n\n"
+        "Offline-first tools for mining reusable AI engineering workflows.\n\n"
+        "Commands\n\n"
+        "architecture       Show architecture boundaries\n"
+        "validate-session   Validate one canonical workflow session\n"
+        "mine               Mine a canonical dataset into evaluation.json\n\n"
+        "Run:\n"
+        "  skill-miner <command> --help\n"
+    )

@@ -57,7 +57,7 @@ Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a d
 
 ## Current implementation boundary
 
-Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, a six-file canonical demonstration dataset, `NormalizedJsonAdapter`, lexical dataset loading, exact explicit-SHA Git resolution, and deterministic SHA-256 workflow fingerprinting. It does not yet implement success evaluation, completeness calculation, grouping, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
+Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, deterministic SHA-256 workflow fingerprinting, exact grouping, fixed-gate evaluation and qualification, and byte-stable `evaluation.json`. It does not implement ranking, report generation, skill generation, or enrichment.
 
 For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
 
@@ -264,6 +264,8 @@ git diff --check
 - Qualify a group only when successful recurrence is at least `3`, provisional success is at least `75%`, and completeness is at least `90%`.
 - Add `skill-miner mine` and write byte-stable `evaluation.json`.
 - Emit groups in lexicographic fingerprint order without assigning ranks.
+
+Phase 3C is implemented with fixed integer threshold comparisons and no configurable policy inputs.
 
 Qualification rationale is restricted to:
 
