@@ -63,11 +63,8 @@ Today we completed the planning phase and Milestone 1. Rather than immediately i
 
 **Engineering decisions**: 
 - Intentionally narrowed the original Milestone 2 to focus exclusively on the canonical workflow contracts before implementing ingestion or processing logic
-
 - Treated the canonical workflow contracts as the project's primary public API
-
 - Separated evidence-backed CandidateSkill data from optional presentation content to ensure AI-generated descriptions cannot influence qualification
-
 - Adopted explicit semantics where None represents unknown or not collected data, while an empty collection represents observed but empty data.
 
 
@@ -92,3 +89,86 @@ Following implementation, Codex performed a structured integration review focuse
 **Lesson learned**: A second review cycle demonstrated that once the canonical contracts were stabilized, subsequent revisions focused primarily on usability, robustness, and developer experience rather than architectural redesign.
 
 **Result**: Established the first executable end-to-end deterministic workflow: ingestion pipeline. A normalized JSON workflow session can now be validated, loaded into the canonical data model, and verified through a CLI interface before any downstream processing.
+
+### Milestone 3 Phase 3A
+**Objective** Establish a deterministic evidence layer by introducing canonical workflow session fixtures and explicit Git evidence without implementing workflow fingerprinting or qualification
+
+**Collaboration**: Codex implemented the portable Git evidence bundle, canonical session fixtures, deterministic dataset loading, and validation tests while preserving the approved architectural boundaries.
+A structured implementation review identified improvements to dataset integrity and reproducibility. Following human review, the implementation was refined to reject malformed datasets, enforce unique session identifiers, and strengthen deterministic loading behavior.
+
+**Engineering decisions**: 
+- Adopted one canonical SessionRecord per JSON file.
+- Treated fixtures/sessions as one deterministic dataset loaded in lexical order.
+- Required explicit full Git commit references only.
+- Rejected inferred Git linkage.
+- Made dataset validation strict by rejecting non-JSON files and duplicate session identifiers.
+- Deferred fingerprinting, grouping, qualification, ranking, and AI enrichment.
+
+**Lesson learned**: Separating evidence acquisition from workflow analysis simplified both implementation and testing. Treating the session directory as a strict dataset improved reproducibility and prevented ambiguous input from silently influencing later workflow mining.
+
+**Result**: Established a reproducible evidence foundation consisting of a canonical demonstration dataset, strict dataset validation, and explicit Git commit resolution.
+
+### Milestone 3 Phase 3B
+**Objective**: Implement deterministic workflow fingerprint generation from validated workflow sessions while preserving explainability and algorithmic reproducibility.
+
+**Collaboration**: Codex implemented canonical activity extraction, adjacent duplicate collapse, canonical serialization, SHA-256 fingerprint generation, and comprehensive algorithm tests.
+
+A structured algorithm review confirmed that the implementation remained deterministic, explainable, and independent of timestamps, repository metadata, validation outcomes, and AI-generated content. Following review, additional boundary tests were added before acceptance.
+
+**Engineering decisions**: 
+- Used contract-authoritative event order.
+- Collapsed adjacent duplicate activities only.
+- Preserved non-adjacent repetitions.
+- Adopted SHA-256 over a canonical UTF-8 activity sequence.
+
+**Interesting Observation**: Reviewing each implementation phase before committing consistently uncovered boundary conditions and edge cases that were inexpensive to correct while the implementation scope remained small.
+Our implementation workflow evolved into:
+→ Goal revision
+→ Human Approval
+→ Implementation
+→ Human Review
+→ AI Revision with concerns and review criteria 
+→ Human Review
+→ Targeted Revision
+→ Commit
+
+**Result**: Established the project's first deterministic workflow fingerprint algorithm 
+
+### Milestone 3 Phase 3C
+**Objective**: Evaluate canonical workflow sessions, group identical deterministic fingerprints, and qualify repeated successful workflows
+
+**Collaboration**: Codex implemented the deterministic evaluation and qualification pipeline from the approved Milestone 3 plan.
+
+It also performed structured reviews that identified:
+
+- incomplete rule-level test coverage,
+- duplicate commit evidence incorrectly missing the `insufficient-git-evidence` rationale,
+- same-fingerprint failure denominator cases,
+- incomplete-session completeness cases,
+- stale README language,
+
+Human review determined a mismatch between the Git bundle fixture and the `mine --repo` CLI interface
+
+**Engineering decisions**:
+- Group sessions only by exact deterministic fingerprint.
+- Treat success and completeness as separate qualification dimensions.
+- Keep concise human CLI output separate from machine-readable JSON.
+- Recognize that a portable Git bundle must either be restored explicitly or supported directly by the CLI.
+
+**Bugs and Review Findings**:
+
+The new review-revise loop caught several issues before commit:
+- duplicate commit evidence could prevent recurrence but failed to emit `insufficient-git-evidence`,
+- provisional-success rules lacked isolated tests,
+- completeness rules lacked isolated tests,
+- incomplete same-fingerprint sessions were not directly tested in the group denominator,
+- deterministic output was initially tested only as parsed content rather than byte-for-byte,
+- README documentation contradicted the implemented evaluation capability,
+- the documented `mine` command accepted a bundle path while the implementation expected a Git directory.
+
+These findings were resolved or identified for immediate CLI integration refinement before the milestone was finalized.
+
+**Lessons learned**: The main risk in deterministic qualification was not the fingerprint algorithm itself, but accurately encoding and testing the human-approved policy rules. Broad integration tests were insufficient for validating research claims. Each success, completeness, and evidence rule required an isolated test so failures could be traced to one explicit policy boundary.
+Testing the CLI manually as a user also uncovered an interface mismatch that unit tests did not reveal. This reinforced the value of combining automated validation with real end-to-end terminal testing.
+
+**Result**: Completed the first end-to-end deterministic workflow mining pipeline.
