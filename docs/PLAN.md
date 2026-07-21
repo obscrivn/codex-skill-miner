@@ -25,7 +25,7 @@ Session ingestion, Git evidence collection, fingerprinting, qualification, deter
 
 ### Deterministic recommendations
 
-Discovery, qualification, ranking, and promotion eligibility depend only on exact workflow recurrence, provisional success rate, evidence completeness, and the thresholds in this document.
+Discovery and qualification depend only on exact workflow recurrence, provisional success rate, boolean evidence completeness, and the thresholds in this document. Ranking is deferred beyond Milestone 3.
 
 ### Optional enrichment
 
@@ -40,7 +40,7 @@ NormalizedJsonAdapter
           ↓
 SessionRecord v1 ────────┐
                          ├─→ Exact Git evidence join
-Local Git repository ────┘
+Restored Git bundle ─────┘
                                   ↓
                      Canonical activity sequence
                                   ↓
@@ -57,9 +57,7 @@ Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a d
 
 ## Current implementation boundary
 
-Pydantic is a runtime dependency. The repository currently implements frozen, versioned canonical contract models only: normalized records, explicit Git-linkage state, evidence references, deterministic qualification state and closed rationale codes, immutable namespaced JSON extensions, and a separate optional candidate-presentation contract.
-
-The contracts do not implement an adapter, fixture ingestion, Git collection, SHA resolution, fingerprint computation, duplicate collapse, success evaluation, completeness calculation, qualification, ranking, report generation, skill generation, or enrichment. In particular, `CandidateSkill` is a data contract, not a recommendation engine. Optional presentation text is deliberately separate and cannot affect evidence, qualification, ranking, or promotion.
+Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, one normalized JSON fixture, `NormalizedJsonAdapter`, and the `validate-session` CLI command. It does not yet implement Git resolution, fingerprint computation, duplicate collapse, success evaluation, completeness calculation, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
 
 For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
 
@@ -89,8 +87,8 @@ Retain other event metadata as evidence, but do not add it to the fingerprint. C
 A session is provisionally successful only when all conditions hold:
 
 1. `commit_sha` is non-null and resolves exactly.
-2. At least one `targeted-test` has exit code `0`.
-3. At least one `full-test` has exit code `0`.
+2. At least one `targeted-test` has status `passed` and exit code `0`.
+3. At least one `full-test` has status `passed` and exit code `0`.
 4. No test failure occurs after the final passing full-test.
 5. The canonical sequence ends with `commit`.
 
@@ -98,32 +96,33 @@ This indicates test-backed committed work, not proven production correctness or 
 
 ### Evidence completeness
 
-A session is complete when `commit_sha` is explicitly present, every canonical activity traces to a source event, test events contain command and exit code, a non-null commit resolves with changed files, and repository metadata is collected. Candidate completeness is the percentage of exact-fingerprint sessions meeting those conditions.
+Completeness is boolean per session; no partial evidence weights are permitted. A session is complete only when its non-null `commit_sha` resolves exactly, every workflow event has `source_event_id`, and every targeted/full-test event has a command, validation status, and exit code. Repository languages, manifests, branch, revision metadata, remote URL, and changed-file lists do not affect completeness. Group completeness is complete sessions divided by all sessions with the exact fingerprint.
 
 ## Discovery, qualification, and promotion
 
 Sessions with identical fingerprints form one candidate group. No fuzzy clustering is used for candidate formation.
 
-A candidate is recommended only when:
+A group qualifies only when:
 
-- At least three distinct provisionally successful sessions share the exact fingerprint.
+- At least three provisionally successful supporting sessions share the exact fingerprint.
 - Provisional success rate is at least 75% across all sessions with that fingerprint.
 - Evidence completeness is at least 90%.
-- Supporting sessions reference at least three distinct commits.
 
-Rank qualified candidates by successful recurrence descending, then provisional success rate descending, evidence completeness descending, and fingerprint ascending as the stable tie-breaker.
+Sort provisionally successful sessions by stable `session_id` and select the first session for each distinct resolved commit SHA as supporting evidence. Successful recurrence is the number of selected supporting sessions. Duplicate-commit sessions remain in the success-rate numerator and denominator but cannot inflate recurrence. Report supporting commits as evidence; do not add a separate numeric distinct-commit gate.
+
+Milestone 3 does not rank qualified groups. Serialize groups lexicographically by fingerprint only to make output deterministic.
 
 A candidate is promotion-eligible only when it has at least three provisionally successful sessions, a 100% provisional success rate, 100% evidence completeness, a passing `skill-miner validate-skill` result, and explicit human approval. Promotion never automatically writes to a personal Codex skill directory.
 
-Normalized sequence similarity may display report-only near-matches at `0.70` or higher. Label each one **Near match — not qualification evidence**. Similarity must not affect candidate membership, recurrence, success rate, completeness, qualification, ranking, or promotion.
+Similarity has no Milestone 3 semantics. A non-identical workflow is simply a different fingerprint group. Similarity language, scoring, and display remain deferred to Milestone 4 and must never affect exact grouping or qualification.
 
 ## Demo data and artifacts
 
-Ship seven sanitized sessions: three successful training sessions with the exact fingerprint `inspect → search → edit → targeted-test → full-test → commit`; one successful held-out session; one failed near-match; one unrelated successful singleton; and one incomplete session with `commit_sha: null`.
+The `fixtures/sessions/` directory is one demonstration dataset. Each fixture file contains exactly one canonical `SessionRecord`; the six `*.json` files are loaded in lexical filename order only to guarantee deterministic ingestion and output, never as analytical evidence. The dataset contains three complete, provisionally successful sessions with the exact fingerprint `inspect → search → edit → targeted-test → full-test → commit`; one failed session with a different fingerprint; one complete, provisionally successful singleton with a different fingerprint; and one incomplete session. Supporting sessions reference distinct resolved commits as evidence of independent successful executions. Duplicate-commit and exact 75%/90% boundary cases use in-memory unit-test records.
 
-Use a tiny deterministically generated Python repository. Fix author identity, commit dates, messages, content, and branch name so fixture commit hashes are reproducible.
+Store prepared Git evidence in `fixtures/demo-repo.bundle` and restore it with standard Git: `git clone --quiet fixtures/demo-repo.bundle artifacts/demo-repo`. Do not implement repository generation, a custom restore command, changed-file collection, or repository metadata collection.
 
-The report must visibly show that three independent sessions produced the same fingerprint, each explicitly links to a distinct commit SHA, each recorded passing targeted and full tests, and the group passed every recommendation threshold. It must display the failed near-match separately.
+The later report must visibly show that three independent sessions produced the same fingerprint, each explicitly links to distinct commit evidence, each recorded passing targeted and full tests, and the group passed every qualification threshold.
 
 “Passing commit” means a commit explicitly linked to a session with recorded passing test evidence; Git alone does not prove a commit passes.
 
@@ -173,14 +172,116 @@ uv run skill-miner validate-session fixtures/sessions/canonical-session.json
 uv run pytest -q tests/test_normalized_adapter.py
 ```
 
-### 3. Fingerprinting and qualification
+### 3. Deterministic exact-workflow qualification
 
-Implement canonical vocabulary mapping, duplicate collapse, fingerprinting, provisional success, evidence completeness, deterministic qualification, and ranking. The fixture must yield exactly one recommended and promotion-eligible candidate.
+Demonstrate that repeated, test-backed engineering workflows can be deterministically discovered and qualified from canonical workflow sessions with explicit Git evidence:
+
+```text
+Git bundle
+→ exact SHA resolution
+→ session completeness
+→ deterministic SHA-256 workflow fingerprint
+→ exact fingerprint grouping
+→ qualification
+→ evaluation.json
+```
+
+Milestone 3 excludes similarity, ranking, promotion, reporting, skill generation, and AI enrichment. It does not change the canonical contracts or root package exports.
+
+#### Approved simplifications
+
+- Use a checked-in Git bundle rather than a bare repository or repository generator. A bundle is a single portable Git transport file that survives normal GitHub clone and archive workflows.
+- Restore the bundle with standard Git; do not add restore application code.
+- Resolve explicit full SHAs only. Do not collect changed files or descriptive repository metadata.
+- Treat completeness as boolean per session with no partial weights.
+- Integrate distinct commit evidence into successful recurrence instead of adding an independent commit-count gate.
+- Do not rank qualified groups. Lexicographic fingerprint ordering exists only for byte-stable serialization.
+- Give non-identical workflows no additional semantics; similarity is deferred to Milestone 4.
+- Use six canonical demonstration session records, each stored as a separate fixture file in one lexically loaded dataset. Keep duplicate-commit and threshold-boundary cases in memory for tests.
+- Do not emit derived percentages, scores, timestamps, presentation text, or promotion state.
+
+#### Phase 3A — Git bundle and focused fixtures
+
+- Add `fixtures/demo-repo.bundle` and six canonical demonstration session fixture files.
+- Load the `fixtures/sessions/` dataset by lexical filename order only for deterministic ingestion and output, validating one `SessionRecord` per file; filenames must not affect analysis.
+- Restore the bundle with `git clone --quiet fixtures/demo-repo.bundle artifacts/demo-repo`.
+- Implement exact SHA resolution with argument-safe local Git subprocess calls.
+- Test valid, unknown, null, abbreviated, and duplicate commit evidence.
+- Confirm that timestamps, paths, branches, and messages cannot create linkage.
+
+#### Phase 3B — Fingerprints and session evaluation
+
+- Read activities in contract-validated event sequence order.
+- Collapse only adjacent duplicate activities; preserve non-adjacent repetition.
+- Serialize the collapsed sequence with `|` and hash its UTF-8 bytes with SHA-256.
+- Use `algorithm: activity-sequence-v1` and `fingerprint_id: sha256:<digest>`.
+- Implement provisional success and boolean session completeness as pure deterministic evaluation.
+- Test that timestamps, paths, summaries, task text, validation outcomes, repository metadata, and presentation content cannot affect fingerprints.
+
+The locked fingerprint example is:
+
+```text
+inspect
+→ search
+→ edit
+→ targeted-test
+→ full-test
+→ commit
+
+inspect|search|edit|targeted-test|full-test|commit
+
+SHA-256:
+2966bde82b87a0654f0d187ad3c9df275ce679f338b1cbea0bcba635f271b649
+```
+
+A known-digest test must compute that digest from the exact literal canonical string and fail if serialization or hashing changes.
+
+#### Phase 3C — Exact grouping and qualification
+
+- Group only by `fingerprint_id`.
+- Evaluate each session independently.
+- Sort provisionally successful sessions by `session_id` and select the first session for each distinct resolved commit SHA as supporting evidence.
+- Count selected supporting sessions as successful recurrence. Duplicate-commit sessions remain in success-rate calculations but do not add recurrence.
+- Calculate success and completeness as numerator/denominator pairs using integer comparisons.
+- Qualify a group only when successful recurrence is at least `3`, provisional success is at least `75%`, and completeness is at least `90%`.
+- Add `skill-miner mine` and write byte-stable `evaluation.json`.
+- Emit groups in lexicographic fingerprint order without assigning ranks.
+
+Qualification rationale is restricted to:
+
+```text
+qualified
+insufficient-recurrence
+insufficient-success
+insufficient-completeness
+insufficient-git-evidence
+```
+
+A qualified group emits only `qualified`. An unqualified group emits every applicable code in this fixed order: `insufficient-git-evidence`, `insufficient-recurrence`, `insufficient-success`, `insufficient-completeness`. Use `insufficient-git-evidence` only when null, unresolved, or duplicate commit evidence prevents sufficient independent supporting recurrence or causes success/completeness to fail.
+
+`evaluation.json` contains only `schema_version` and exact groups. Each group contains its fingerprint ID, canonical representation, per-session ID/commit/resolution/success/completeness evidence, selected supporting session/commit pairs, successful recurrence, success numerator/denominator, completeness numerator/denominator, qualified boolean, and rationale codes. It must not contain percentages, ranks, scores, similarity, generated timestamps, task descriptions, changed files, repository metadata, presentation text, promotion state, or AI explanations.
 
 ```bash
-uv run pytest -q tests/test_canonicalization.py tests/test_fingerprints.py tests/test_qualification.py tests/test_ranking.py
-uv run skill-miner mine --sessions fixtures/sessions --repo artifacts/demo-repo --output artifacts/mining
+git clone --quiet fixtures/demo-repo.bundle artifacts/demo-repo
+
+uv run --offline pytest -q \
+  tests/test_git_evidence.py \
+  tests/test_canonicalization.py \
+  tests/test_fingerprints.py \
+  tests/test_session_evaluation.py \
+  tests/test_qualification.py \
+  tests/test_mining_cli.py
+
+uv run --offline skill-miner mine \
+  --sessions fixtures/sessions \
+  --repo artifacts/demo-repo \
+  --output artifacts/mining
+
+uv run --offline ruff check .
+git diff --check
 ```
+
+Milestone 3 passes only when the documented canonical string produces the locked digest, three successful sessions form one exact group with three distinct resolved supporting commits, the failed and singleton sessions form different fingerprint groups, the incomplete session remains unqualified, exactly one group qualifies, in-memory tests prove the 75% and 90% boundaries, duplicate commits cannot inflate recurrence, repeated runs produce byte-identical `evaluation.json`, and no similarity, ranking, report, promotion, skill-generation, network, or AI dependency exists.
 
 ### 4. Offline report and deterministic skill
 
