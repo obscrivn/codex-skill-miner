@@ -1,16 +1,82 @@
-# Codex Skill Miner
+# Codex Skill Miner – Hackathon Journal
 
-## Problem
-AI coding assistants increasingly produce successful engineering workflows, but these workflows remain embedded in individual sessions. There is currently no systematic way to discover, validate, and promote repeated successful workflows into reusable engineering skills.
-## Research Hypothesis
-Can successful AI engineering workflows be automatically discovered,
-validated, and promoted into reusable skills?
-## Why this matters
-Workflows are reusable engineering knowledge which can lead to fewer repeated prompts, fewer tokens, more deterministic workflows and better collaboration between AI and humans.
-## Architecture Decisions
-...
+## Final MVP Outcome
 
-## Engineering Journal
+The completed MVP demonstrates deterministic workflow mining from AI-assisted
+engineering sessions.
+
+The bundled demonstration:
+
+- analyzes 6 canonical sessions
+- discovers 4 exact workflow fingerprints
+- qualifies 1 engineering workflow
+- validates it using 3 independent Git commits
+- produces deterministic JSON, Markdown, and HTML workflow artifacts
+This implementation remains completely offline and uses no runtime LLM.
+
+## Expected value proposition
+
+By discovering recurring engineering workflows and representing them as
+deterministic artifacts, future systems may reduce repeated prompting,
+encourage reusable engineering practices, and improve workflow consistency.
+
+These outcomes are design goals rather than results demonstrated by the MVP.
+
+## Human–AI Collaboration
+
+### Codex
+
+Codex accelerated implementation by generating code, proposing architecture,
+writing tests, debugging, and validating milestone completion using Devpost plugin.
+
+### GPT-5.6
+
+GPT-5.6 acted primarily as a research and engineering reviewer. It helped refine the project architecture, README, workflow presentation, Devpost narrative, documentation, and engineering rationale.
+
+### Human Responsibilities
+
+The human author:
+
+- defined the research hypothesis
+- approved architecture
+- established qualification policies
+- reviewed all implementations
+- accepted or rejected engineering proposals
+- approved every commit
+- determined project scope and future direction
+
+Neither Codex nor GPT-5.6 is a runtime dependency.
+
+## Lessons Learned
+
+Several themes emerged throughout development.
+
+Deterministic engineering boundaries simplified implementation and review.
+
+Separating evidence from presentation allowed the user experience to improve
+without affecting qualification.
+
+Iterative review by Codex and GPT-5.6 frequently identified usability and
+documentation improvements after functional implementation was complete.
+
+Perhaps the most important lesson was that evidence should determine workflow
+qualification, while AI should assist only in explanation and future enrichment.
+
+## Outcomes
+
+Several architectural principles guided every milestone.
+
+- Offline-first execution
+- Evidence before AI
+- Canonical immutable contracts
+- Explicit Git linkage only
+- Exact fingerprint grouping
+- Deterministic qualification
+- Human approval before workflow promotion
+
+These principles intentionally separate workflow evidence from future AI
+presentation or enrichment.
+
 ### Planning
 **Objective**: Define the research hypothesis, establish the system architecture, and create an implementation roadmap before writing any application code.
 **Collaboration**: Codex collaborated throughout the planning process by:
@@ -172,3 +238,35 @@ These findings were resolved or identified for immediate CLI integration refinem
 Testing the CLI manually as a user also uncovered an interface mismatch that unit tests did not reveal. This reinforced the value of combining automated validation with real end-to-end terminal testing.
 
 **Result**: Completed the first end-to-end deterministic workflow mining pipeline.
+
+### Milestone 4
+**Objective**: Transform deterministic workflow qualification into developer-friendly artifacts that explain what was discovered, why it qualified, and how it could evolve into a reusable AI skill (next milestone).
+**Collaboration**: GPT-5.6 and Codex were particularly valuable during this milestone for reviewing the project from the perspective of a first-time judge rather than an implementer.
+Several improvements originated from this iterative review:
+- simplifying the README structure,
+- improving CLI onboarding,
+- replacing report-style output with workflow analysis,
+- introducing an HTML dashboard,
+- emphasizing deterministic evidence before presentation.
+
+**Engineering decisions**: The biggest architectural decision was separating evidence from presentation.
+
+**Challenges**:
+The first implementation technically worked but revealed an important usability problem. Although the generated workflow contained accurate evidence, it primarily presented raw activity labels. Reviewing the artifact from a judge's perspective by a human showed that it looked more like a parser output than a workflow discovery system. The project was correctly discovering reusable workflows, but it was not clearly communicating that discovery.
+
+
+**Result**: Generated deterministic workflow.json and workflow.md artifacts directly from the authoritative evaluation.json.
+Added deterministic workflow.html for browser-based viewing.
+
+**Lesson learned**: One of the biggest lessons from this milestone was that deterministic engineering alone is not enough.
+A technically correct artifact can still fail to communicate the project's contribution. Separating algorithm, evidence, and presentation made it possible to improve the developer experience dramatically without changing the underlying research or qualification logic.
+
+### Next Steps (not implemented yet)
+With workflow qualification and presentation complete, the next milestone shifts from discovering workflows to packaging them as reusable AI skills.
+Planned work includes:
+- deterministic SKILL.md generation,
+- AI enrichment for naming and documentation,
+- workflow similarity and clustering,
+- skill validation,
+- promotion workflows,
+- integration into the broader Skills ecosystem.
