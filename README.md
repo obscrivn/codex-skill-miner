@@ -3,6 +3,19 @@
 Deterministically discover, qualify, and document reusable AI engineering
 workflows from validated Codex sessions and explicit Git evidence.
 
+## Built With
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-Package%20Manager-6E56CF)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
+![Typer](https://img.shields.io/badge/Typer-CLI-009688)
+![Git](https://img.shields.io/badge/Git-Evidence-F05032?logo=git&logoColor=white)
+![JSON](https://img.shields.io/badge/JSON-Canonical%20Contracts-000000?logo=json)
+![Pytest](https://img.shields.io/badge/Pytest-Tested-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-Linting-D7FF64)
+![OpenAI](https://img.shields.io/badge/OpenAI-Codex-412991?logo=openai&logoColor=white)
+![GPT-5.6](https://img.shields.io/badge/GPT--5.6-AI%20Collaboration-10A37F)
+
 ```mermaid
 flowchart LR
     A[Canonical Sessions] --> B[Git Evidence]
@@ -98,18 +111,7 @@ Human responsibilities included:
 - writing Journal summary describing each milestone, engineering decisions, collaboration and lesson learned
 - approving commits and pushing to the repo
 
-## Built With
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![uv](https://img.shields.io/badge/uv-Package%20Manager-6E56CF)
-![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
-![Typer](https://img.shields.io/badge/Typer-CLI-009688)
-![Git](https://img.shields.io/badge/Git-Evidence-F05032?logo=git&logoColor=white)
-![JSON](https://img.shields.io/badge/JSON-Canonical%20Contracts-000000?logo=json)
-![Pytest](https://img.shields.io/badge/Pytest-Tested-0A9EDC?logo=pytest&logoColor=white)
-![Ruff](https://img.shields.io/badge/Ruff-Linting-D7FF64)
-![OpenAI](https://img.shields.io/badge/OpenAI-Codex-412991?logo=openai&logoColor=white)
-![GPT-5.6](https://img.shields.io/badge/GPT--5.6-AI%20Collaboration-10A37F)
 
 ## Repository Structure
 
