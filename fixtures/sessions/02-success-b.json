@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "demo-success-002",
+  "source": "normalized-json",
+  "task_summary": "Fix the same regression independently.",
+  "task_kind": "bug-fix",
+  "repository": {"schema_version": "1.0", "repository_id": "demo-repo", "vcs": "git"},
+  "git_linkage_state": "explicit-commit",
+  "commit_sha": "8222a29934f2edf9bba267dbbeada862cc620c53",
+  "events": [
+    {"schema_version": "1.0", "event_id": "success-002-0", "source_event_id": "source-success-002-0", "sequence": 0, "activity": "inspect"},
+    {"schema_version": "1.0", "event_id": "success-002-1", "source_event_id": "source-success-002-1", "sequence": 1, "activity": "search"},
+    {"schema_version": "1.0", "event_id": "success-002-2", "source_event_id": "source-success-002-2", "sequence": 2, "activity": "edit"},
+    {"schema_version": "1.0", "event_id": "success-002-3", "source_event_id": "source-success-002-3", "sequence": 3, "activity": "targeted-test", "command": ["uv", "run", "pytest", "-q", "tests/test_regression.py"], "validation": {"schema_version": "1.0", "evidence_id": "success-002-targeted", "label": "targeted regression test", "status": "passed", "command": ["uv", "run", "pytest", "-q", "tests/test_regression.py"], "exit_code": 0}},
+    {"schema_version": "1.0", "event_id": "success-002-4", "source_event_id": "source-success-002-4", "sequence": 4, "activity": "full-test", "command": ["uv", "run", "pytest", "-q"], "validation": {"schema_version": "1.0", "evidence_id": "success-002-full", "label": "full test suite", "status": "passed", "command": ["uv", "run", "pytest", "-q"], "exit_code": 0}},
+    {"schema_version": "1.0", "event_id": "success-002-5", "source_event_id": "source-success-002-5", "sequence": 5, "activity": "commit"}
+  ]
+}

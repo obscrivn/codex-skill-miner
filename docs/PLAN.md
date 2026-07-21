@@ -57,7 +57,7 @@ Use Python 3.10, `uv`, Pydantic, Typer, Jinja2, pytest, and Ruff. Do not add a d
 
 ## Current implementation boundary
 
-Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, one normalized JSON fixture, `NormalizedJsonAdapter`, and the `validate-session` CLI command. It does not yet implement Git resolution, fingerprint computation, duplicate collapse, success evaluation, completeness calculation, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
+Pydantic is a runtime dependency. The repository implements frozen, versioned canonical contracts, a six-file canonical demonstration dataset, `NormalizedJsonAdapter`, lexical dataset loading, exact explicit-SHA Git resolution, and the `validate-session` CLI command. It does not yet implement fingerprint computation, duplicate collapse, success evaluation, completeness calculation, grouping, qualification, ranking, report generation, skill generation, or enrichment. `CandidateSkill` remains a contract, not a recommendation engine. Optional presentation text cannot affect evidence, qualification, ranking, or promotion.
 
 For canonical-model changes, `None` means unknown or not collected; an empty tuple means collected and observed empty. Models are frozen; use `with_updates(...)` for a validated replacement. `model_copy(update=...)` is intentionally rejected because it bypasses Pydantic validation.
 
@@ -118,7 +118,7 @@ Similarity has no Milestone 3 semantics. A non-identical workflow is simply a di
 
 ## Demo data and artifacts
 
-The `fixtures/sessions/` directory is one demonstration dataset. Each fixture file contains exactly one canonical `SessionRecord`; the six `*.json` files are loaded in lexical filename order only to guarantee deterministic ingestion and output, never as analytical evidence. The dataset contains three complete, provisionally successful sessions with the exact fingerprint `inspect → search → edit → targeted-test → full-test → commit`; one failed session with a different fingerprint; one complete, provisionally successful singleton with a different fingerprint; and one incomplete session. Supporting sessions reference distinct resolved commits as evidence of independent successful executions. Duplicate-commit and exact 75%/90% boundary cases use in-memory unit-test records.
+The `fixtures/sessions/` directory is one strict demonstration dataset. Each fixture file contains exactly one canonical `SessionRecord`; any non-JSON entry or duplicate `session_id` is rejected. The six `*.json` files are loaded in lexical filename order only to guarantee deterministic ingestion and output, never as analytical evidence. The dataset contains three complete, provisionally successful sessions with the exact fingerprint `inspect → search → edit → targeted-test → full-test → commit`; one failed session with a different fingerprint; one complete, provisionally successful singleton with a different fingerprint; and one incomplete session. Supporting sessions reference distinct resolved commits as evidence of independent successful executions. Duplicate-commit and exact 75%/90% boundary cases use in-memory unit-test records.
 
 Store prepared Git evidence in `fixtures/demo-repo.bundle` and restore it with standard Git: `git clone --quiet fixtures/demo-repo.bundle artifacts/demo-repo`. Do not implement repository generation, a custom restore command, changed-file collection, or repository metadata collection.
 
@@ -168,7 +168,7 @@ uv run pytest -q tests/test_smoke.py tests/test_architecture_boundaries.py
 - Validation
 
 ```bash
-uv run skill-miner validate-session fixtures/sessions/canonical-session.json
+uv run skill-miner validate-session fixtures/sessions/01-success-a.json
 uv run pytest -q tests/test_normalized_adapter.py
 ```
 
@@ -208,6 +208,16 @@ Milestone 3 excludes similarity, ranking, promotion, reporting, skill generation
 - Implement exact SHA resolution with argument-safe local Git subprocess calls.
 - Test valid, unknown, null, abbreviated, and duplicate commit evidence.
 - Confirm that timestamps, paths, branches, and messages cannot create linkage.
+
+Phase 3A validation restores the prepared bundle through the focused Git-evidence
+tests, which use the standard `git clone` command above.
+
+```bash
+uv run --offline pytest -q tests/test_normalized_adapter.py tests/test_git_evidence.py
+uv run --offline skill-miner validate-session fixtures/sessions/01-success-a.json
+uv run --offline ruff check .
+git diff --check
+```
 
 #### Phase 3B — Fingerprints and session evaluation
 

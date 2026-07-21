@@ -18,12 +18,22 @@ COMMANDS: dict[int, list[list[str]]] = {
         ["uv", "run", "pytest", "-q", "tests/test_smoke.py", "tests/test_architecture_boundaries.py"],
     ],
     2: [
-        ["uv", "run", "skill-miner", "validate-session", "fixtures/sessions/canonical-session.json"],
+        ["uv", "run", "skill-miner", "validate-session", "fixtures/sessions/01-success-a.json"],
         ["uv", "run", "pytest", "-q", "tests/test_normalized_adapter.py"],
     ],
     3: [
-        ["uv", "run", "pytest", "-q", "tests/test_canonicalization.py", "tests/test_fingerprints.py", "tests/test_qualification.py", "tests/test_ranking.py"],
-        ["uv", "run", "skill-miner", "mine", "--sessions", "fixtures/sessions", "--repo", "artifacts/demo-repo", "--output", "artifacts/mining"],
+        [
+            "uv",
+            "run",
+            "--offline",
+            "pytest",
+            "-q",
+            "tests/test_normalized_adapter.py",
+            "tests/test_git_evidence.py",
+        ],
+        ["uv", "run", "--offline", "skill-miner", "validate-session", "fixtures/sessions/01-success-a.json"],
+        ["uv", "run", "--offline", "ruff", "check", "."],
+        ["git", "diff", "--check"],
     ],
     4: [
         ["uv", "run", "--offline", "skill-miner", "demo", "--output", "artifacts/demo"],

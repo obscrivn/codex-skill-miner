@@ -5,8 +5,9 @@
 Codex Skill Miner is an offline-first research MVP for representing
 AI-assisted engineering sessions as deterministic, versioned contracts. The
 repository currently provides the package foundation, canonical data boundary,
-and a strict normalized-JSON loader for one session at a time. It does not yet
-collect Git evidence, mine workflows, or generate reports.
+strict normalized-JSON loading for individual records and lexical datasets,
+and exact explicit-SHA Git evidence resolution. It does not yet mine workflows
+or generate reports.
 
 The approved implementation plan is [docs/PLAN.md](docs/PLAN.md).
 
@@ -41,7 +42,8 @@ immutable validated JSON documents with lowercase `vendor.key` namespaces.
 
 ```text
 src/codex_skill_miner/  Package, CLI, adapters, and canonical contracts
-fixtures/sessions/      Canonical normalized JSON session fixture
+fixtures/sessions/      Six-file canonical normalized JSON demonstration dataset
+fixtures/demo-repo.bundle  Portable Git evidence fixture
 tests/                  Contract, adapter, smoke, and boundary tests
 docs/PLAN.md            Approved hackathon plan and milestone criteria
 docs/devlog/            Completed engineering retrospective entries
@@ -61,14 +63,17 @@ skills/                 Repository-local Codex skills
 - Milestone 2 Phase 2: one canonical normalized JSON fixture, the
   `NormalizedJsonAdapter`, the `validate-session` CLI command, and adapter
   validation tests.
+- Milestone 3 Phase 3A: portable Git bundle, six canonical session records,
+  lexical dataset loading, exact explicit-SHA resolution, and focused
+  no-inference tests.
 
 **In Progress**
 
-- No additional implementation phase is currently active.
+- Milestone 3 Phase 3B: deterministic fingerprinting and session evaluation.
 
 **Planned**
 
-- Deterministic fingerprinting, qualification, ranking, offline artifacts,
+- Exact grouping, qualification, ranking, offline artifacts,
   reports, deterministic skill generation, and optional enrichment remain
   future work.
 
@@ -88,16 +93,23 @@ skills/                 Repository-local Codex skills
 - Validated model replacement through `with_updates(...)`; unchecked
   `model_copy(update=...)` is rejected.
 - `NormalizedJsonAdapter` loading a single JSON object directly into
-  `SessionRecord`, with no inference or transformation.
+  `SessionRecord`, plus lexical loading of one-record JSON files from a
+  strict dataset directory. Non-JSON entries and duplicate session IDs are
+  rejected. Filename order is used only for repeatable ingestion and output,
+  never as analytical evidence.
 - `skill-miner validate-session` validation summary, with optional canonical JSON output.
+- A portable Git bundle and an exact full-SHA resolver using local,
+  argument-safe `git cat-file -e <sha>^{commit}` calls. Null links remain
+  unresolved, and timestamps, paths, branches, and messages are never used
+  to infer a commit.
 
 ## Deferred Features
 
 The following are not implemented:
 
 - Native Codex transcript ingestion and other source adapters.
-- Additional fixtures, demo repository construction, Git metadata collection,
-  and SHA resolution.
+- Demo repository construction, changed-file or repository-metadata
+  collection, and Git attribution beyond an explicit full SHA.
 - Activity canonicalization, duplicate collapse, fingerprint computation,
   success evaluation, evidence completeness, qualification, and ranking.
 - Candidate JSON, HTML reports, `SKILL.md` generation, skill validation, and
@@ -113,8 +125,8 @@ Use Python 3.10 or newer and `uv`:
 uv sync --frozen --dev
 uv run skill-miner --help
 uv run skill-miner architecture
-uv run skill-miner validate-session fixtures/sessions/canonical-session.json
-uv run skill-miner validate-session fixtures/sessions/canonical-session.json --json
+uv run skill-miner validate-session fixtures/sessions/01-success-a.json
+uv run skill-miner validate-session fixtures/sessions/01-success-a.json --json
 ```
 
 When modifying a frozen canonical model, use `with_updates(...)` to create a
@@ -158,32 +170,35 @@ or promotion.
 Run the completed contract and normalized-ingestion checks with:
 
 ```bash
-uv run ruff check .
-uv run pytest -q tests/test_normalized_adapter.py tests/test_contracts.py tests/test_smoke.py tests/test_architecture_boundaries.py
-uv run skill-miner validate-session fixtures/sessions/canonical-session.json
+uv run --offline ruff check .
+uv run --offline pytest -q tests/test_normalized_adapter.py tests/test_git_evidence.py
+uv run --offline skill-miner validate-session fixtures/sessions/01-success-a.json
 python3.10 -m compileall -q src tests
 git diff --check
 ```
 
-The latest focused run passed Ruff, Python 3.10 compilation, and `git diff
---check`; the test command reported `45 passed`.
+The latest Phase 3A validation passed Ruff and `git diff --check`; its focused
+test command reported `25 passed`. The complete local suite and Python 3.10
+compilation also passed (`64 passed`).
 
 ## Running the Project
 
-Validate and load the included canonical fixture:
+Validate one record from the included canonical dataset:
 
 ```bash
 uv sync --frozen --dev
-uv run skill-miner validate-session fixtures/sessions/canonical-session.json
+uv run skill-miner validate-session fixtures/sessions/01-success-a.json
 ```
 
 The command prints a concise validation summary by default. Add `--json` to
-print the full validated canonical JSON. There is no multi-session analysis or
-demo command yet.
+print the full validated canonical JSON. `NormalizedJsonAdapter` also loads
+the six `fixtures/sessions/*.json` files in lexical filename order for
+deterministic ingestion; there is no multi-session analysis or demo command
+yet.
 
 ## Next Milestone
 
-The next planned work is Milestone 3: deterministic fingerprinting and
-qualification. Git evidence collection, additional fixtures, and
-demo-repository generation remain deferred pending an approved plan revision.
-None of these capabilities are implemented.
+The next approved work is Milestone 3 Phase 3B: deterministic activity
+canonicalization, adjacent duplicate collapse, SHA-256 fingerprints,
+provisional success, and boolean completeness. Exact grouping and
+qualification remain Phase 3C. Neither phase is implemented.
